@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Badge from "../../components/ui/badge/Badge";
 import { Modal } from "../../components/ui/modal";
 import { API_BASE_URL } from "../../config/api";
+import ProsConsTab from "./ProsConsTab";
+import SeoContentTab from "./SeoContentTab";
+import { useBodyOwnershipStatus } from "./useBodyOwnershipStatus";
 
 type ProductDetailsModalProps = {
   isOpen: boolean;
@@ -71,15 +74,19 @@ type TabId =
   | "media"
   | "pricing"
   | "verification"
-  | "shopify";
+  | "shopify"
+  | "prosCons"
+  | "seoContent";
 
 const tabs: { id: TabId; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "catalog", label: "Catalog" },
   { id: "media", label: "Media" },
   { id: "pricing", label: "Pricing" },
+  { id: "prosCons", label: "Pros & Con" },
   { id: "verification", label: "Verification" },
   { id: "shopify", label: "Shopify" },
+  { id: "seoContent", label: "SEO & Content" },
 ];
 
 const inputClass =
@@ -119,6 +126,11 @@ const ProductDetailsModal = ({
   const [jsonDraft, setJsonDraft] = useState("");
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [editing, setEditing] = useState(false);
+  const [prosConsEditing, setProsConsEditing] = useState(false);
+  const [prosConsDirty, setProsConsDirty] = useState(false);
+  const [prosConsVisited, setProsConsVisited] = useState(false);
+  const [seoContentEditing, setSeoContentEditing] = useState(false);
+  const [seoContentDirty, setSeoContentDirty] = useState(false);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -127,9 +139,13 @@ const ProductDetailsModal = ({
     Record<string, UrlValidationResult | undefined>
   >({});
   const [urlValidationPending, setUrlValidationPending] = useState<Record<string, boolean>>({});
+  const bodyOwnership = useBodyOwnershipStatus(productId, isOpen);
 
   useEffect(() => {
     if (!isOpen || !productId) return;
+    setSeoContentEditing(false);
+    setSeoContentDirty(false);
+    setProsConsVisited(false);
 
     let cancelled = false;
 
@@ -137,6 +153,7 @@ const ProductDetailsModal = ({
       setLoading(true);
       setError(null);
       setMessage(null);
+
       try {
         const response = await fetch(`${API_BASE_URL}/api/products/${productId}`);
         const result = await response.json();
@@ -152,6 +169,8 @@ const ProductDetailsModal = ({
           setActiveTab("overview");
           setEditing(false);
         }
+
+
       } catch (fetchError) {
         if (!cancelled) {
           setError(
@@ -171,6 +190,10 @@ const ProductDetailsModal = ({
       cancelled = true;
     };
   }, [isOpen, productId]);
+
+  useEffect(() => {
+    if (activeTab === "prosCons") setProsConsVisited(true);
+  }, [activeTab]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -209,6 +232,10 @@ const ProductDetailsModal = ({
       setJsonDraft("");
       setActiveTab("overview");
       setEditing(false);
+      setProsConsEditing(false);
+      setProsConsDirty(false);
+      setSeoContentEditing(false);
+      setSeoContentDirty(false);
       setLoading(false);
       setSaving(false);
       setMessage(null);
@@ -231,6 +258,31 @@ const ProductDetailsModal = ({
     record?.vendor?.metadata?.updatedAt ??
     record?.shopify?.updatedAt ??
     record?.updatedAt;
+
+  const seoData = product?.shopify?.shopifyData?.seo;
+  const currentSeo: {
+    title: { kind: "unknown" | "empty" | "value"; value?: string };
+    description: { kind: "unknown" | "empty" | "value"; value?: string };
+    body?: { kind: "unknown" | "empty" | "value"; value?: string };
+  } = {
+    title: seoData && typeof seoData.title === "string" && seoData.title !== ""
+      ? { kind: "value", value: seoData.title }
+      : seoData && typeof seoData.title === "string" && seoData.title === ""
+        ? { kind: "empty" }
+        : { kind: "unknown" },
+    description: seoData && typeof seoData.description === "string" && seoData.description !== ""
+      ? { kind: "value", value: seoData.description }
+      : seoData && typeof seoData.description === "string" && seoData.description === ""
+        ? { kind: "empty" }
+        : { kind: "unknown" },
+    body: typeof product?.shopify?.product?.descriptionHtml === "string"
+      ? product.shopify.product.descriptionHtml === "" ? { kind: "empty" } : { kind: "value", value: product.shopify.product.descriptionHtml }
+      : { kind: "unknown" },
+  };
+
+  const baselineSource = "Admin product record; Shopify freshness and revision not verified.";
+  const baselineRetrievedAt: string | null = null;
+  const baselineRevisionOrFingerprint: string | null = null;
 
   const links = useMemo(() => collectLinks(record), [record]);
   const media = useMemo(() => collectMedia(record), [record]);
@@ -383,6 +435,16 @@ const ProductDetailsModal = ({
     setUrlValidationPending({});
   };
 
+  const handleClose = () => {
+    const generalDirty = editing && product && draft && JSON.stringify(stripDerivedFields(draft)) !== JSON.stringify(stripDerivedFields(product));
+    if (prosConsDirty || seoContentDirty || generalDirty) {
+      if (!window.confirm("You have unsaved changes. Discard them and close this product?")) {
+        return;
+      }
+    }
+    onClose();
+  };
+
   const applyRawJson = () => {
     try {
       const parsed = normalizeProduct(JSON.parse(jsonDraft));
@@ -464,7 +526,7 @@ const ProductDetailsModal = ({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       showCloseButton={false}
       className="m-4 h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-[1280px]"
     >
@@ -550,12 +612,12 @@ const ProductDetailsModal = ({
               <div className="flex flex-wrap gap-3 xl:justify-end">
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={handleClose}
                   className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
                 >
                   Close
                 </button>
-                {editing ? (
+                {activeTab === "seoContent" ? <span className="text-xs text-gray-500">SEO proposals use preview and export below.</span> : editing ? (
                   <>
                     <button
                       type="button"
@@ -1311,6 +1373,47 @@ const ProductDetailsModal = ({
                 </div>
               )}
 
+              <div hidden={activeTab !== "prosCons"}>
+                {isOpen && product?.id === productId && (activeTab === "prosCons" || prosConsVisited) && (
+                <ProsConsTab
+                  key={record?.id ?? productId}
+                  productId={record?.id ?? productId ?? ""}
+                  productName={title}
+                  editing={editing || prosConsEditing}
+                  setEditing={setProsConsEditing}
+                  hasUnsavedGeneralEdits={() => {
+                    if (!product || !draft) return false;
+                    return JSON.stringify(stripDerivedFields(draft)) !== JSON.stringify(stripDerivedFields(product));
+                  }}
+                  onDirtyChange={setProsConsDirty}
+                />)}
+              </div>
+
+              <div hidden={activeTab !== "seoContent"}>
+                {isOpen && product?.id === productId && (
+                <SeoContentTab
+                  key={product?.id ?? productId}
+                  onDirtyChange={setSeoContentDirty}
+                  productId={product?.id ?? productId ?? ""}
+                  productName={text(product?.shopify?.product?.title) || text(product?.vendor?.basic?.productName)}
+                  existingUrl={
+                    text(getResolvedValue(product, shopifyUrlPaths, shopifyUrlPaths[1])) ||
+                    product?.shopify?.identifiers?.shopifyProductURL ||
+                    ""
+                  }
+                  shopifyId={product?.shopify?.identifiers?.productId ?? product?.shopify?.productId ?? null}
+                  handle={text(getResolvedValue(product, handlePaths, handlePaths[0])) || undefined}
+                  currentSeo={currentSeo as any}
+                  baselineSource={baselineSource}
+                  baselineRetrievedAt={baselineRetrievedAt}
+                  baselineRevisionOrFingerprint={baselineRevisionOrFingerprint}
+                  searchPerformance={null}
+                  editing={seoContentEditing}
+                  setEditing={setSeoContentEditing}
+                  bodyOwnership={bodyOwnership}
+                />)}
+              </div>
+
               {activeTab === "shopify" && (
                 <div className="space-y-6">
                   <div className="grid gap-6 xl:grid-cols-3">
@@ -1659,7 +1762,11 @@ const EditableValidatedUrlField = ({
   onValidationChange: (value?: UrlValidationResult) => void;
   onValidationPendingChange: (value: boolean) => void;
 }) => {
+  const callbacks = useRef({ onValidationChange, onValidationPendingChange });
+  callbacks.current = { onValidationChange, onValidationPendingChange };
   useEffect(() => {
+    const onValidationChange = (result?: UrlValidationResult) => callbacks.current.onValidationChange(result);
+    const onValidationPendingChange = (pending: boolean) => callbacks.current.onValidationPendingChange(pending);
     if (!editing) {
       onValidationPendingChange(false);
       return;
@@ -1699,8 +1806,6 @@ const EditableValidatedUrlField = ({
     };
   }, [
     editing,
-    onValidationChange,
-    onValidationPendingChange,
     validationKey,
     value,
   ]);

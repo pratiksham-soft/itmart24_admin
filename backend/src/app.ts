@@ -1,6 +1,9 @@
 import express from "express";
 import cors from "cors";
 import productsRoutes from "./routes/products.routes";
+import productProsConsRoutes from "./routes/productProsCons.routes";
+import productSeoEditorialRoutes from "./routes/productSeoEditorial.routes";
+import productEditorialBodyRoutes from "./routes/productEditorial.body.routes";
 import subscriptionPlansRoutes from "./routes/subscriptionPlans.routes";
 import productCategoriesRoutes from "./routes/productCategories.routes";
 import vendorsRoutes from "./routes/vendors.routes";
@@ -32,6 +35,9 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use("/api/products", productsRoutes);
+app.use("/api/products", productProsConsRoutes);
+app.use("/api/products", productSeoEditorialRoutes);
+app.use("/api/products", productEditorialBodyRoutes);
 app.use("/api/shopify", shopifyRoutes);
 app.use("/api/vendors", vendorsRoutes);
 app.use("/api/notifications", notificationsRoutes);
@@ -64,6 +70,14 @@ app.get("/health", (_req, res) => {
 });
 
 app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  const parseError = error as { type?: string };
+  if (/^\/api\/products\/[^/]+\/seo-copy\/preview\/?$/.test(_req.path) &&
+      ["entity.parse.failed", "entity.too.large"].includes(parseError?.type ?? "")) {
+    return res.status(parseError.type === "entity.too.large" ? 413 : 400).json({
+      success: false,
+      message: parseError.type === "entity.too.large" ? "Proposal exceeds the 100 KB preview limit." : "Malformed JSON proposal.",
+    });
+  }
   console.error(
     "Unhandled API error:",
     error instanceof Error ? error.message : String(error)

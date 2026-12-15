@@ -34,8 +34,13 @@ const slugify = (text: string) =>
     .replace(/\s+/g, "-")
     .replace(/[^a-z0-9-]/g, "");
 
+type ShopifyPayloadOptions = {
+  omitBodyHtml?: boolean;
+};
+
 export const buildShopifyProductPayload = (
-  product: FirestoreProduct
+  product: FirestoreProduct,
+  options: ShopifyPayloadOptions = {},
 ) => {
   const features = Array.isArray(product.features)
     ? product.features
@@ -65,27 +70,32 @@ Renewal Price: ${plan.renewalPrice} Renewal Term: ${plan.renewalTerm}
     )
     .join("\n");
 
+  const productBody: Record<string, unknown> = {
+    title: product.basic.productName,
+    handle,
+    vendor: product.vendorName || "",
+    product_type: product.basic.shopifyProductType || product.basic.category,
+    status: "active",
+
+    variants: [
+      {
+        price:
+          plans[0]?.introPrice || "0",
+
+        /* ================= REQUIRED CHANGES ================= */
+        inventory_management: null, // Inventory NOT tracked
+        inventory_policy: "deny",
+        requires_shipping: false,   // Not a physical product
+        taxable: false
+      }
+    ]
+  };
+
+  if (options.omitBodyHtml !== true) {
+    (productBody as Record<string, unknown>).body_html = product.basic.description;
+  }
+
   return {
-    product: {
-      title: product.basic.productName,
-      handle,
-      vendor: product.vendorName || "",
-      product_type: product.basic.shopifyProductType || product.basic.category,
-      body_html: product.basic.description,
-      status: "active",
-
-      variants: [
-        {
-          price:
-            plans[0]?.introPrice || "0",
-
-          /* ================= REQUIRED CHANGES ================= */
-          inventory_management: null, // Inventory NOT tracked
-          inventory_policy: "deny",
-          requires_shipping: false,   // Not a physical product
-          taxable: false
-        }
-      ]
-    }
+    product: productBody,
   };
 };

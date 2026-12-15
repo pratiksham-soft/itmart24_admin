@@ -445,9 +445,8 @@ const Vendors = () => {
                   <button
                     key={pageNumber}
                     onClick={() => handlePageClick(pageNumber)}
-                    className={`rounded-md px-3 py-1 text-sm ${
-                      pageNumber === page ? "bg-blue-600 text-white" : "border"
-                    }`}
+                    className={`rounded-md px-3 py-1 text-sm ${pageNumber === page ? "bg-blue-600 text-white" : "border"
+                      }`}
                   >
                     {pageNumber}
                   </button>

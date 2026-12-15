@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { renderTransactionalEmail } from "./transactionalEmail.template";
 import type { NotificationType } from "./notifications.service";
 
 type NotificationEmailInput = {
@@ -136,10 +137,28 @@ export async function sendNotificationEmail(
     `Route: ${routeLine}`,
   ].join("\n");
 
+  const { html } = renderTransactionalEmail({
+    heading: typeLabel,
+    eyebrow: "Admin notification",
+    preheader: input.title,
+    paragraphs: [input.title, input.message],
+    details: {
+      heading: "Event details",
+      rows: [
+        ["Event type", typeLabel],
+        ["Timestamp", input.occurredAt],
+        ["Source ID", input.sourceId],
+        ["Route", routeLine],
+      ],
+    },
+    disclaimer: "This is an automated internal notification for the ITMart24 administration team.",
+  });
+
   await sendSmtpEmail({
     to: toEmail,
     subject,
     text,
+    html,
     fromEmail: config.fromEmail,
     fromName: config.fromName,
   });

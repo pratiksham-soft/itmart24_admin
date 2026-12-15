@@ -57,3 +57,21 @@ export const requireAdminAuth = async (
     });
   }
 };
+
+// Same session lookup and identity checks, with no session cleanup or lazy DDL.
+export const requireAdminReadOnlyAuth = async (
+  req: AuthenticatedAdminRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const profile = await getAdminProfile(getRequestSessionToken(req), { readOnly: true });
+    req.adminUser = profile.user;
+    next();
+  } catch (error: any) {
+    res.status(error?.status === 503 ? 503 : 401).json({
+      success: false,
+      message: error?.status === 503 ? "Authentication storage is not ready." : "Authentication is required.",
+    });
+  }
+};

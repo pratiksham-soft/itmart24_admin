@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import crypto from "crypto";
-import { getAnalyticsPool } from "./analyticsPostgres.service";
+import { getAnalyticsPool, getInitializedAnalyticsPool } from "./analyticsPostgres.service";
 
 const BCRYPT_ROUNDS = 12;
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -195,13 +195,13 @@ export async function signInAdmin({
   return createAdminSessionForAdmin(admin, Boolean(rememberMe));
 }
 
-export async function getAdminProfile(sessionToken: string) {
+export async function getAdminProfile(sessionToken: string, options: { readOnly?: boolean } = {}) {
   if (!sessionToken.trim()) {
     throw new Error("Authentication is required.");
   }
 
   const tokenHash = hashSessionToken(sessionToken.trim());
-  const pool = await getAnalyticsPool();
+  const pool = options.readOnly ? getInitializedAnalyticsPool() : await getAnalyticsPool();
   const result = await pool.query(
     `
       SELECT
@@ -230,12 +230,12 @@ export async function getAdminProfile(sessionToken: string) {
   const expiresAt = new Date(String(row.expires_at ?? ""));
 
   if (Number.isNaN(expiresAt.getTime()) || expiresAt.getTime() <= Date.now()) {
-    await pool.query("DELETE FROM admin_sessions WHERE id = $1", [row.session_id]);
+    if (!options.readOnly) await pool.query("DELETE FROM admin_sessions WHERE id = $1", [row.session_id]);
     throw new Error("Your admin session has expired. Please sign in again.");
   }
 
   if (String(row.status ?? "").toLowerCase() !== "active") {
-    await pool.query("DELETE FROM admin_sessions WHERE id = $1", [row.session_id]);
+    if (!options.readOnly) await pool.query("DELETE FROM admin_sessions WHERE id = $1", [row.session_id]);
     throw new Error("This admin account is inactive. Contact the system administrator.");
   }
 

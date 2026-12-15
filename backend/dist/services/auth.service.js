@@ -42,6 +42,7 @@ const crypto_1 = __importDefault(require("crypto"));
 const firebaseAdmin_1 = __importStar(require("../config/firebaseAdmin"));
 const analyticsPostgres_service_1 = require("./analyticsPostgres.service");
 const email_service_1 = require("./email.service");
+const transactionalEmail_template_1 = require("./transactionalEmail.template");
 const adminAuth_service_1 = require("./adminAuth.service");
 const adminAuth_service_2 = require("./adminAuth.service");
 const OTP_COLLECTION = "auth_password_reset_otps";
@@ -60,30 +61,16 @@ const hashOtp = ({ otp, salt, email, }) => crypto_1.default
     .update(`${normalizeEmail(email)}:${salt}:${String(otp || "").trim()}`)
     .digest("hex");
 const getOtpDocumentRef = (adminId) => firebaseAdmin_1.firestore.collection(OTP_COLLECTION).doc(adminId);
-const buildForgotPasswordOtpEmail = (otp) => {
-    const subject = "Your ITMart24 admin password reset OTP";
-    const text = [
-        "We received a request to reset your ITMart24 admin password.",
-        "",
-        `Your one-time password is: ${otp}`,
-        "",
-        `This code will expire in ${OTP_EXPIRY_MINUTES} minutes.`,
-        "If you did not request this code, you can ignore this email.",
-    ].join("\n");
-    const html = `
-    <div style="font-family: Arial, sans-serif; color: #0f172a; line-height: 1.6;">
-      <p>We received a request to reset your ITMart24 admin password.</p>
-      <p style="margin: 24px 0;">
-        <span style="display: inline-block; padding: 12px 18px; border-radius: 12px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 28px; font-weight: 700; letter-spacing: 0.22em;">
-          ${otp}
-        </span>
-      </p>
-      <p>This code will expire in ${OTP_EXPIRY_MINUTES} minutes.</p>
-      <p>If you did not request this code, you can ignore this email.</p>
-    </div>
-  `;
-    return { subject, text, html };
-};
+const buildForgotPasswordOtpEmail = (otp) => ({
+    subject: "Your ITMart24 admin password reset OTP",
+    ...(0, transactionalEmail_template_1.renderSecurityCodeEmail)({
+        heading: "Reset your admin password",
+        purpose: "We received a request to reset your ITMart24 admin password.",
+        otp,
+        expiryMinutes: OTP_EXPIRY_MINUTES,
+        note: "If you did not request a password reset, you can ignore this email. Do not share this code with anyone.",
+    }),
+});
 const findAdminByEmail = async (emailInput) => {
     const email = normalizeEmail(emailInput);
     const pool = await (0, analyticsPostgres_service_1.getAnalyticsPool)();

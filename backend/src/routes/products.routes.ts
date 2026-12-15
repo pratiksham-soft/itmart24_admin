@@ -6,6 +6,7 @@ import {
   syncProductWithShopify,
 } from "../services/shopifyProductSync";
 import { enrichProductsWithVendors } from "../utils/enrichProductsWithVendors";
+import { resolveBodyProductIdentity, bodyNewProductEligible } from "../services/productEditorial.body.domain";
 import {
   importShopifyProductsToFirestore,
 } from "../services/shopifyProductImport";
@@ -238,10 +239,28 @@ const sanitizeUpdatePayload = (
             "businessName",
             "claimedByBusinessName",
             "vendorResolved",
+            "shopifyProductId",
+            "shopify",
+            "shopifyStatus",
+            "shopifyHandle",
+            "shopifyProductURL",
+            "shopifyProductUrl",
+            "shopifyAdminUrl",
+            "source",
+            "ownership",
+            "vendorId",
+            "lifecycleStatus",
+            "status",
+            "operationId",
+            "lease",
+            "allowCreate",
+            "executionOptions",
           ].includes(key)
         ) {
           return accumulator;
         }
+
+        if (path[0] === "shopify" && ["productId","graphqlId","shopifyGraphqlId","identifiers","syncedAt","syncAction","handle","shopifyProductURL","shopifyProductUrl","shopifyAdminUrl"].includes(key)) return accumulator;
 
         if (nestedValue === undefined) {
           return accumulator;
@@ -1415,14 +1434,7 @@ router.post("/:id/status", async (req, res) => {
   baseProduct.lifecycleStatus ?? "pending";
     const previousShopifyStatus =
       baseProduct.shopify?.shopifyStatus ?? "draft";
-    const existingShopifyProductId =
-      baseProduct.shopify?.productId ??
-      baseProduct.shopifyProductId ??
-      (baseProduct.shopify as any)?.identifiers?.productId ??
-      null;
-    const numericShopifyProductId = existingShopifyProductId
-      ? parseShopifyProductId(existingShopifyProductId)
-      : null;
+    const numericShopifyProductId = resolveBodyProductIdentity(baseProduct,id);
     const shopifyApiStatus: "active" | "draft" =
   lifecycleStatus === "active" ? "active" : "draft";
 
@@ -1437,29 +1449,14 @@ router.post("/:id/status", async (req, res) => {
       });
     }
 
-  const shouldSyncWithShopify =
-  lifecycleStatus === "active" ||
-  previousLifecycleStatus === "active";
+    const shouldSyncWithShopify =
+      lifecycleStatus === "active" || previousLifecycleStatus === "active";
 
-    /* ================= ACTIVE (SHOPIFY FIRST) ================= */
-    
-     if (shouldSyncWithShopify){
+    /* ================= SHOPIFY FIRST ================= */
+    if (shouldSyncWithShopify && (lifecycleStatus === "active" || numericShopifyProductId)) {
       try {
 
         console.log("Attempting Shopify sync for product:", id);
-        if (!numericShopifyProductId) {
-          const missingShopifyMessage =
-            "Shopify product is missing for this item. Please create/sync it from vendor_portal first.";
-
-          await productRef.update({
-            "shopify.lastError": missingShopifyMessage,
-          });
-
-          return res.status(400).json({
-            success: false,
-            message: missingShopifyMessage,
-          });
-        }
 
         const normalizedProduct = {
           ...baseProduct,
@@ -1492,48 +1489,55 @@ router.post("/:id/status", async (req, res) => {
               },
             },
             shopifyApiStatus,
-            allowCreate: false,
+            // Only this activation action authorizes missing-target creation.
+            // Never take creation intent or Shopify identity from request input.
+            allowCreate: lifecycleStatus === "active" && numericShopifyProductId === null,
+            creationIntent: "adminActivation",
           });
 
+        const synchronizedShopifyProductId = shopifyResult.shopifyProductId ?? numericShopifyProductId;
+        if (!synchronizedShopifyProductId) {
+          throw new Error("Shopify synchronization did not return a product ID.");
+        }
+
         const nextHandle =
+          shopifyResult.handle ??
           baseProduct.shopify?.handle ??
           baseProduct.shopifyHandle ??
-          shopifyResult.handle ??
-          (await getShopifyProductHandle(numericShopifyProductId));
+          (await getShopifyProductHandle(synchronizedShopifyProductId));
         const storefrontProductUrl = getStorefrontProductUrl(nextHandle);
 
         await productRef.update({
           status: lifecycleStatus,
           lifecycleStatus,
           source: baseProduct.source ?? "vendor",
-          ownership: {
-            claimed: true,
-            claimedByVendorId: baseProduct.vendorId,
-            claimedAt:
-              baseProduct.ownership?.claimedAt ??
-              admin.firestore.FieldValue.serverTimestamp(),
-          },
+          ...(lifecycleStatus === "active" && baseProduct.vendorId ? {
+            ownership: {
+              claimed: true,
+              claimedByVendorId: baseProduct.vendorId,
+              claimedAt: baseProduct.ownership?.claimedAt ?? admin.firestore.FieldValue.serverTimestamp(),
+            },
+          } : {}),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          "verification.isProductActive": true,
-          "verification.productVerified": true,
+          "verification.isProductActive": lifecycleStatus === "active",
+          ...(lifecycleStatus === "active" ? { "verification.productVerified": true } : {}),
           "shopify.productId":
-            numericShopifyProductId,
+            synchronizedShopifyProductId,
           "shopify.graphqlId":
-            baseProduct.shopify?.graphqlId ??
             shopifyResult.shopifyGraphqlId ??
-            null,
+            `gid://shopify/Product/${synchronizedShopifyProductId}`,
           "shopify.handle": nextHandle,
           "shopify.shopifyProductURL": storefrontProductUrl,
           "shopify.shopifyProductUrl": storefrontProductUrl,
-          "shopify.shopifyStatus": "active",
+          "shopify.shopifyStatus": shopifyApiStatus,
           "shopify.syncAction": shopifyResult.action,
           "shopify.syncedAt": admin.firestore.FieldValue.serverTimestamp(),
           "shopify.lastError": admin.firestore.FieldValue.delete(),
-          shopifyProductId: numericShopifyProductId,
+          shopifyProductId: synchronizedShopifyProductId,
           shopifyHandle: nextHandle,
           shopifyProductURL: storefrontProductUrl,
           shopifyProductUrl: storefrontProductUrl,
-          shopifyStatus: "active",
+          shopifyStatus: shopifyApiStatus,
         });
 
         console.log("Shopify sync SUCCESS:", shopifyResult);
@@ -1542,7 +1546,7 @@ router.post("/:id/status", async (req, res) => {
 
         return res.json({
           success: true,
-          message: "Product activated successfully",
+          message: lifecycleStatus === "active" ? "Product activated successfully" : `Product lifecycle updated to ${lifecycleStatus}`,
         });
       } catch (err: any) {
         console.log("Shopify sync FAILED (caught):", err.message);
@@ -1579,6 +1583,7 @@ router.post("/:id/status", async (req, res) => {
       "shopify.syncedAt": admin.firestore.FieldValue.serverTimestamp(),
       "shopify.lastError": admin.firestore.FieldValue.delete(),
       shopifyStatus: shopifyApiStatus === "active" ? "active" : "draft",
+      "verification.isProductActive": false,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
@@ -1797,6 +1802,7 @@ router.patch("/:id", async (req, res) => {
 
     const existingProductData =
       existingProduct.data() as FirestoreProductData;
+    resolveBodyProductIdentity(existingProductData,req.params.id);
     const sanitizedPayload = sanitizeUpdatePayload(
       req.body
     ) as Record<string, unknown>;
@@ -1806,6 +1812,9 @@ router.patch("/:id", async (req, res) => {
       ...(mergeDeep(existingProductData, sanitizedPayload) as Record<string, unknown>),
     } as FirestoreProduct;
 
+    // Save approved editable input locally before the writer retrieves its
+    // authoritative current snapshot. Identity/provenance fields are excluded.
+    await productRef.set(sanitizedPayload,{merge:true});
     const [enrichedProductForSync] = await enrichProductsWithVendors([mergedProduct]);
     const desiredShopifyStatus =
       enrichedProductForSync?.shopify?.shopifyStatus === "active" ||
@@ -1814,7 +1823,7 @@ router.patch("/:id", async (req, res) => {
         : "draft";
 
     const shouldSyncShopify =
-      Boolean(enrichedProductForSync?.shopify?.productId) ||
+      Boolean(resolveBodyProductIdentity(existingProductData,req.params.id)) ||
       desiredShopifyStatus === "active";
 
     let shopifySyncResult:
@@ -1825,6 +1834,9 @@ router.patch("/:id", async (req, res) => {
       shopifySyncResult = await syncProductWithShopify({
         product: enrichedProductForSync,
         shopifyApiStatus: desiredShopifyStatus,
+        // This intent comes from the persisted approved vendor record, never
+        // from request flags or the proposed edit.
+        allowCreate: bodyNewProductEligible(existingProductData),
       });
     }
 
@@ -1834,10 +1846,12 @@ router.patch("/:id", async (req, res) => {
       enrichedProductForSync?.shopify?.identifiers?.handle ??
       null;
 
+    const synchronizedSnapshot = shouldSyncShopify ? await productRef.get() : null;
+    const synchronizedShopify = synchronizedSnapshot?.data()?.shopify;
     const nextShopifyState = shouldSyncShopify
       ? {
           ...(isRecord(existingProductData.shopify) ? existingProductData.shopify : {}),
-          ...(isRecord(enrichedProductForSync?.shopify) ? enrichedProductForSync.shopify : {}),
+          ...(isRecord(synchronizedShopify) ? synchronizedShopify : {}),
           ...(shopifySyncResult?.shopifyProductId
             ? { productId: shopifySyncResult.shopifyProductId }
             : {}),
@@ -1954,6 +1968,3 @@ router.get("/:id", async (req, res) => {
 
 
 export default router;
-
-
-

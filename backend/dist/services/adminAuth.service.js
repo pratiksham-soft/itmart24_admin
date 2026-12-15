@@ -114,12 +114,12 @@ async function signInAdmin({ email, password, rememberMe = true, }) {
     }
     return createAdminSessionForAdmin(admin, Boolean(rememberMe));
 }
-async function getAdminProfile(sessionToken) {
+async function getAdminProfile(sessionToken, options = {}) {
     if (!sessionToken.trim()) {
         throw new Error("Authentication is required.");
     }
     const tokenHash = hashSessionToken(sessionToken.trim());
-    const pool = await (0, analyticsPostgres_service_1.getAnalyticsPool)();
+    const pool = options.readOnly ? (0, analyticsPostgres_service_1.getInitializedAnalyticsPool)() : await (0, analyticsPostgres_service_1.getAnalyticsPool)();
     const result = await pool.query(`
       SELECT
         a.id,
@@ -142,11 +142,13 @@ async function getAdminProfile(sessionToken) {
     const row = result.rows[0];
     const expiresAt = new Date(String(row.expires_at ?? ""));
     if (Number.isNaN(expiresAt.getTime()) || expiresAt.getTime() <= Date.now()) {
-        await pool.query("DELETE FROM admin_sessions WHERE id = $1", [row.session_id]);
+        if (!options.readOnly)
+            await pool.query("DELETE FROM admin_sessions WHERE id = $1", [row.session_id]);
         throw new Error("Your admin session has expired. Please sign in again.");
     }
     if (String(row.status ?? "").toLowerCase() !== "active") {
-        await pool.query("DELETE FROM admin_sessions WHERE id = $1", [row.session_id]);
+        if (!options.readOnly)
+            await pool.query("DELETE FROM admin_sessions WHERE id = $1", [row.session_id]);
         throw new Error("This admin account is inactive. Contact the system administrator.");
     }
     return {

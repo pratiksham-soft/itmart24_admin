@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.sendSmtpEmail = sendSmtpEmail;
 exports.sendNotificationEmail = sendNotificationEmail;
 const nodemailer_1 = __importDefault(require("nodemailer"));
+const transactionalEmail_template_1 = require("./transactionalEmail.template");
 const NOTIFICATION_TYPE_LABELS = {
     "vendor.registered": "New vendor registered",
     "product.submitted": "New product awaiting review",
@@ -89,10 +90,27 @@ async function sendNotificationEmail(input) {
         `Source ID: ${input.sourceId}`,
         `Route: ${routeLine}`,
     ].join("\n");
+    const { html } = (0, transactionalEmail_template_1.renderTransactionalEmail)({
+        heading: typeLabel,
+        eyebrow: "Admin notification",
+        preheader: input.title,
+        paragraphs: [input.title, input.message],
+        details: {
+            heading: "Event details",
+            rows: [
+                ["Event type", typeLabel],
+                ["Timestamp", input.occurredAt],
+                ["Source ID", input.sourceId],
+                ["Route", routeLine],
+            ],
+        },
+        disclaimer: "This is an automated internal notification for the ITMart24 administration team.",
+    });
     await sendSmtpEmail({
         to: toEmail,
         subject,
         text,
+        html,
         fromEmail: config.fromEmail,
         fromName: config.fromName,
     });

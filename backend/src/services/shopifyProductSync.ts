@@ -2,10 +2,50 @@ import { shopifyRest } from "./shopifyHttp";
 import { buildShopifyProductPayload } from "./shopifyProductMapper";
 import { setProductMetafields } from "./shopifyMetafields";
 import { firestore } from "../config/firebase";
+import {
+  resolveBodySyncDecision,
+  validateNoCreateExistingTarget, authoritativeProduct, bodyProductCreationEligible,
+  type BodyProductCreationIntent,
+  type BodySyncDecisionHandle,
+} from "./productEditorial.body.service";
 const SHOPIFY_DRY_RUN = false;
 
 const toProductGid = (productId: number) =>
   `gid://shopify/Product/${productId}`;
+
+/* A 2xx status is not success by itself: the application response must carry no
+   errors and an explicit product identity matching the dispatched target. */
+const validateWrittenProductResponse = (
+  response: any,
+  requestTarget: number | null,
+): { productId: number; httpStatus: number } => {
+  const httpStatus = response?.status;
+  if (!Number.isInteger(httpStatus) || httpStatus < 200 || httpStatus >= 300) {
+    throw Object.assign(new Error(`Shopify did not return a successful status (${String(httpStatus)}).`), { status: 502 });
+  }
+  const data = response?.data;
+  if (!data || typeof data !== "object") {
+    throw Object.assign(new Error("Shopify response payload is missing."), { status: 502 });
+  }
+  if (Array.isArray(data.errors) && data.errors.length > 0) {
+    throw Object.assign(new Error("Shopify response contains application errors."), { status: 502 });
+  }
+  if (data.error) {
+    throw Object.assign(new Error("Shopify response contains an application error."), { status: 502 });
+  }
+  const product = data.product;
+  if (!product || typeof product !== "object") {
+    throw Object.assign(new Error("Shopify response is missing the product object."), { status: 502 });
+  }
+  const productId = product.id;
+  if (typeof productId !== "number" || !Number.isSafeInteger(productId) || productId <= 0) {
+    throw Object.assign(new Error("Shopify response is missing a concrete product identity."), { status: 502 });
+  }
+  if (requestTarget != null && productId !== requestTarget) {
+    throw Object.assign(new Error(`Shopify response product identity ${productId} does not match the coordinated target ${requestTarget}.`), { status: 409 });
+  }
+  return { productId, httpStatus };
+};
 
 const normalizeText = (value: unknown) => {
   if (typeof value !== "string") {
@@ -622,30 +662,74 @@ type ShopifyApiStatus = "active" | "draft";
 export const syncProductWithShopify = async ({
   product,
   shopifyApiStatus,
-  allowCreate = true,
+  allowCreate = false,
+  creationIntent = "newVendorProduct",
 }: {
   product: any;
   shopifyApiStatus: ShopifyApiStatus;
   allowCreate?: boolean;
+  creationIntent?: BodyProductCreationIntent;
 }) => {
-  const vendorName = await resolveVendorName(product);
-  const normalizedProduct = {
-    ...normalizeProductForShopify(product),
-    vendorName,
+  if (shopifyApiStatus !== "active" && shopifyApiStatus !== "draft") throw new Error("Invalid shopifyApiStatus.");
+  const productDocId = product?.id;
+  const requestedIdentity = validateNoCreateExistingTarget(product ?? {},true).shopifyProductId;
+  product = await authoritativeProduct(productDocId);
+  let shopifyProductId = validateNoCreateExistingTarget(product,true).shopifyProductId;
+  if (requestedIdentity !== shopifyProductId) throw new Error("Caller product identity differs from current authoritative linkage.");
+  const isActive = shopifyApiStatus === "active";
+  const createRequested = isActive && shopifyProductId === null && allowCreate === true;
+  if (isActive && shopifyProductId === null && (!createRequested || !bodyProductCreationEligible(product, creationIntent))) throw new Error("Missing existing target; this product is not authorized for explicit new-listing creation.");
+  const bodyOmitDecision = await resolveBodySyncDecision(productDocId,{id:0,name:"sync",mode:"sync"},
+    {expectedShopifyProductId:shopifyProductId,allowCreate:createRequested,creationIntent});
+  shopifyProductId = bodyOmitDecision.shopifyProductId ?? null;
+  const currentProduct = bodyOmitDecision.authoritativeProduct;
+  if (!currentProduct) throw new Error("Authoritative synchronization product is unavailable.");
+  let normalizedProduct: ReturnType<typeof normalizeProductForShopify>;
+  try {
+    normalizedProduct = {...normalizeProductForShopify({...currentProduct,id:productDocId}),vendorName:await resolveVendorName(currentProduct)};
+  } catch (error) {
+    try { await bodyOmitDecision.completeNoDispatch?.("preDispatchFailure"); await bodyOmitDecision.resolveWriteGuard?.(); await bodyOmitDecision.releaseLease?.(); } catch {}
+    throw error;
+  }
+  let localPersistence = false;
+  const persistSynchronization = async (target:number,handle:string|null) => {
+    localPersistence = true;
+    await firestore.runTransaction(async tx => {
+      const ref = firestore.collection("products").doc(productDocId), snap = await tx.get(ref);
+      if (!snap.exists) throw new Error("Product disappeared before synchronization persistence.");
+      const current = snap.data() as Record<string,any>;
+      if (validateNoCreateExistingTarget(current,false).shopifyProductId !== target) throw new Error("Product linkage changed before synchronization persistence.");
+      tx.set(ref,{...current,shopifyProductId:target,shopify:{...current.shopify,productId:target,graphqlId:toProductGid(target),...(handle?{handle}:{}),shopifyStatus:shopifyApiStatus,syncAction:createRequested?"created":"updated",syncedAt:new Date().toISOString()}});
+    });
+    localPersistence = false;
+  };
+  const resolveBodyCoordination = async () => {
+    try {
+      if (!await bodyOmitDecision.resolveWriteGuard?.()) throw new Error("Synchronization completion could not be durably resolved.");
+    } finally {
+      try { await bodyOmitDecision.releaseLease?.(); } catch {}
+    }
   };
 
-  const shopifyData = normalizedProduct.shopify || {};
+  /* Only a persisted pre-dispatch lifecycle may authorize no-dispatch. If the
+     dispatch boundary was already entered the store rejects this transition and
+     the guard is retained. */
+  const completeNoDispatchCoordination = async (reason: "noExistingTarget" | "existingTargetNoUpdate" | "noActiveStatus" | "preDispatchFailure") => {
+    if (!bodyOmitDecision.completeNoDispatch) return;
+    try { await bodyOmitDecision.completeNoDispatch(reason); } catch { await abortBodyCoordination(); return; }
+    await resolveBodyCoordination();
+  };
 
-  const shopifyProductId =
-    shopifyData.productId ?? null;
+  const executeProductMutation = async (payload: Record<string, unknown>) => {
+    if (!bodyOmitDecision.executeProductMutation) throw new Error("An authoritative product coordination context is required before dispatch.");
+    return bodyOmitDecision.executeProductMutation(payload);
+  };
 
-    // 🔍 DEBUG — Shopify ID source
-console.log("🔍 Full shopify data:", shopifyData);
-console.log("🔍 Raw productId:", shopifyData.productId);
-console.log("🔍 DEBUG: shopifyProductId =", shopifyProductId);
-console.log("🔍 DEBUG: typeof shopifyProductId =", typeof shopifyProductId);
-
-  const isActive = shopifyApiStatus === "active";
+  /* On failure only the lease is expired. The persistent guard is preserved so
+     an uncertain/partial remote outcome cannot be cleared by ordinary cleanup. */
+  const abortBodyCoordination = async () => {
+    try { if (bodyOmitDecision.releaseLease) await bodyOmitDecision.releaseLease(); } catch {}
+  };
 
   console.log("[Shopify Sync]");
   console.log("Product ID:", shopifyProductId);
@@ -670,6 +754,7 @@ console.log("🔍 DEBUG: typeof shopifyProductId =", typeof shopifyProductId);
     console.log(
       "Skipping unlist: No Shopify product exists yet"
     );
+    await completeNoDispatchCoordination("noExistingTarget");
     return { action: "skipped-no-product" };
   }
 
@@ -694,7 +779,9 @@ console.log("🔍 DEBUG: typeof shopifyProductId =", typeof shopifyProductId);
   } = normalizedProduct.metafieldsPayload;
 
 
-  const payload = buildShopifyProductPayload(normalizedProduct);
+  let payload: ReturnType<typeof buildShopifyProductPayload>;
+  try { payload = buildShopifyProductPayload(normalizedProduct, { omitBodyHtml: bodyOmitDecision.omitBodyHtml }); }
+  catch (error) { await completeNoDispatchCoordination("preDispatchFailure"); throw error; }
   payload.product.status = shopifyApiStatus;
 
   /* ---------- UPDATE ACTIVE/DRAFT ---------- */
@@ -711,13 +798,10 @@ console.log("🔍 DEBUG: typeof shopifyProductId =", typeof shopifyProductId);
       console.log("URL:", `/products/${shopifyProductId}.json`);
       console.log("BODY:", JSON.stringify(updatePayload, null, 2));
 
-      let updatedProductHandle = payload.product.handle ?? null;
+      let updatedProductHandle: string | null = typeof payload.product.handle === "string" ? payload.product.handle : null;
 
       if (!SHOPIFY_DRY_RUN) {
-        const updateResponse = await shopifyRest.put(
-          `/products/${shopifyProductId}.json`,
-          updatePayload
-        );
+        const updateResponse = await executeProductMutation(updatePayload);
         updatedProductHandle =
           updateResponse.data?.product?.handle ?? updatedProductHandle;
       }
@@ -751,6 +835,8 @@ console.log("🔍 DEBUG: typeof shopifyProductId =", typeof shopifyProductId);
         await publishProductToAllPublications(shopifyProductId);
       }
 
+      await persistSynchronization(shopifyProductId,updatedProductHandle);
+      await resolveBodyCoordination();
       return {
         action: shopifyApiStatus === "draft" ? "unlisted" : "updated",
         shopifyProductId,
@@ -758,30 +844,28 @@ console.log("🔍 DEBUG: typeof shopifyProductId =", typeof shopifyProductId);
         handle: updatedProductHandle,
       };
     } catch (err: any) {
-      if (
-        err.response?.status !== 404 ||
-        shopifyApiStatus === "draft"
-      ) {
-        console.error("SHOPIFY UPDATE ERROR");
-        console.error("URL:", err.config?.url);
-        console.error("METHOD:", err.config?.method);
-        console.error("STATUS:", err.response?.status);
-        console.error("RESPONSE:", err.response?.data);
-        throw err;
-      }
-      // active only → fallback to CREATE
+      console.error("SHOPIFY UPDATE ERROR");
+      console.error("URL:", err.config?.url);
+      console.error("METHOD:", err.config?.method);
+      console.error("STATUS:", err.response?.status);
+      console.error("RESPONSE:", err.response?.data);
+      try { await bodyOmitDecision.recordAuxiliaryFailure?.(localPersistence); } catch {}
+      await abortBodyCoordination();
+      throw err;
     }
   }
 
   /* ---------- CREATE ACTIVE ---------- */
   if (isActive) {
     if (!allowCreate) {
+      await abortBodyCoordination();
       throw new Error(
         "Shopify product is missing for this item. Please create/sync it from vendor_portal first."
       );
     }
 
     if (shopifyProductId) {
+      await completeNoDispatchCoordination("existingTargetNoUpdate");
       return {
         action: "skipped-existing-product",
         shopifyProductId,
@@ -790,14 +874,8 @@ console.log("🔍 DEBUG: typeof shopifyProductId =", typeof shopifyProductId);
       };
     }
     try {
-      const response = await shopifyRest.post(
-        "/products.json",
-        payload
-      );
-
-      const createdId = extractNumericId(
-        response.data.product.id
-      );
+      const response = await executeProductMutation(payload);
+      const createdId = response.data.product.id;
 
       console.log("Shopify CREATE productId:", createdId);
 
@@ -824,10 +902,12 @@ console.log("🔍 DEBUG: typeof shopifyProductId =", typeof shopifyProductId);
 
       await publishProductToAllPublications(createdId);
 
+      await persistSynchronization(createdId,response.data.product.handle ?? null);
+      await resolveBodyCoordination();
       return {
         action: "created",
         shopifyProductId: createdId,
-        shopifyGraphqlId: response.data.product.admin_graphql_api_id,
+        shopifyGraphqlId: toProductGid(createdId),
         handle: response.data.product.handle,
       };
     } catch (err: any) {
@@ -836,12 +916,15 @@ console.log("🔍 DEBUG: typeof shopifyProductId =", typeof shopifyProductId);
       console.error("METHOD:", err.config?.method);
       console.error("STATUS:", err.response?.status);
       console.error("RESPONSE:", err.response?.data);
+      try { await bodyOmitDecision.recordAuxiliaryFailure?.(localPersistence); } catch {}
+      await abortBodyCoordination();
       throw err;
     }
   }
 
   /* ================= FALLBACK ================= */
 
+  await completeNoDispatchCoordination("noActiveStatus");
   return {
     action: "skipped",
     shopifyProductId: null,

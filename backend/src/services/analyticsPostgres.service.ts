@@ -1824,6 +1824,14 @@ export const getAnalyticsPool = async () => {
   return analyticsPool;
 };
 
+// Read-only request paths must never trigger database/schema initialization.
+export const getInitializedAnalyticsPool = () => {
+  if (!analyticsPool) {
+    throw Object.assign(new Error("Authentication storage is not ready."), { status: 503 });
+  }
+  return analyticsPool;
+};
+
 export const queryAnalytics = async (
   text: string,
   params?: unknown[]

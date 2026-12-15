@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Preserve existing portal access while keeping editorial data server-only.
+    // No overlapping blanket allow may grant access to these collections.
+    match /{collection}/{document=**} {
+      allow read, write: if !(collection in [
+        'productEditorial', '_productEditorialJobs', '_productEditorialWorker'
+      ]);
+    }
+  }
+}

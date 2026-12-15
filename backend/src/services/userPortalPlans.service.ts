@@ -79,9 +79,9 @@ const B2B_LEAD_ZONE_PROJECT_KEY: UserPlanProjectKey = "b2b-lead-zone";
 const B2B_LEAD_ZONE_DEFAULT_PLANS: UserPlanPayload[] = [
   {
     projectKey: B2B_LEAD_ZONE_PROJECT_KEY,
-    name: "Free",
+    name: "Try Free",
     slug: "free",
-    description: "Extract and work the first 30 leads with full Sales CRM access.",
+    description: "Trial",
     periods: [
       {
         id: "monthly-1",
@@ -93,23 +93,21 @@ const B2B_LEAD_ZONE_DEFAULT_PLANS: UserPlanPayload[] = [
       },
     ],
     features: [
-      { title: "Google Maps supported", description: "" },
-      { title: "Bing Maps supported", description: "" },
-      { title: "Extract up to 30 leads", description: "" },
-      { title: "Full Sales CRM for those first 30 leads", description: "" },
+      { title: "Extract up to 30 leads from Google Maps and Bing Maps", description: "" },
+      { title: "Built-in Sales CRM for your first 30 leads", description: "" },
       {
-        title: "CRM notes, tasks, pipeline, contacts, companies, and reports",
+        title: "Enriched lead profiles with business contact and website data",
         description: "",
       },
-      { title: "CRM automation works for those first 30 leads", description: "" },
-      { title: "Upgrade prompt appears after the 30-lead CRM limit", description: "" },
-      { title: "Business name", description: "" },
-      { title: "Phone number", description: "" },
-      { title: "Email address", description: "" },
-      { title: "Website", description: "" },
-      { title: "Social media URL", description: "" },
-      { title: "Map URL", description: "" },
-      { title: "Export collected leads", description: "" },
+      {
+        title: "Core pipeline management with leads, contacts, companies, notes, and tasks",
+        description: "",
+      },
+      { title: "Clean export to CSV and Excel", description: "" },
+      {
+        title: "Upgrade to unlock scale, automation, and outreach operations",
+        description: "",
+      },
     ],
     isActive: true,
     sortOrder: 1,
@@ -118,7 +116,7 @@ const B2B_LEAD_ZONE_DEFAULT_PLANS: UserPlanPayload[] = [
     projectKey: B2B_LEAD_ZONE_PROJECT_KEY,
     name: "Pro",
     slug: "pro",
-    description: "Unlimited extraction plus full Sales CRM and automation growth.",
+    description: "Full",
     periods: [
       {
         id: "monthly-1",
@@ -139,23 +137,43 @@ const B2B_LEAD_ZONE_DEFAULT_PLANS: UserPlanPayload[] = [
       },
     ],
     features: [
-      { title: "Everything in Free", description: "" },
-      { title: "Unlimited Sales CRM lead growth", description: "" },
-      { title: "No 30-lead CRM lock", description: "" },
-      { title: "Multiple-location support", description: "" },
-      { title: "CSV location-list upload", description: "" },
+      { title: "Unlimited lead extraction across supported map sources", description: "" },
       {
-        title: "Unlimited lead extraction, subject to browser and platform constraints",
+        title: "Full Sales CRM with unlimited lead and pipeline management",
         description: "",
       },
-      { title: "Automatic location-by-location searching", description: "" },
-      { title: "Automatic lead collection across queued locations", description: "" },
       {
-        title: "Start once and let the app process your location queue automatically",
+        title: "Multi-location search with bulk CSV input and combined exports",
         description: "",
       },
-      { title: "Combined lead export", description: "" },
-      { title: "Designed for larger lead-research tasks", description: "" },
+      {
+        title: "Advanced lead enrichment, deduplication, and workspace reporting",
+        description: "",
+      },
+      {
+        title: "Audience segmentation with built-in email campaign operations",
+        description: "",
+      },
+      {
+        title: "WhatsApp Business connection, template messaging, and outreach controls",
+        description: "",
+      },
+      {
+        title: "Automated workflows for lead routing, stage movement, and follow-up actions",
+        description: "",
+      },
+      {
+        title: "Follow-up sequences across WhatsApp, email, and task-based sales activity",
+        description: "",
+      },
+      {
+        title: "AI Sales Assistant - Auto answers to all customer questions",
+        description: "",
+      },
+      {
+        title: "Automation Activity visibility with execution status, history, and operational insights",
+        description: "",
+      },
     ],
     isActive: true,
     sortOrder: 2,

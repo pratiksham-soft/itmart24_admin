@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.listAnalyticsPreaggregated = exports.queryAnalytics = exports.getAnalyticsPool = exports.initializeAnalyticsPostgres = exports.ensureTables = exports.ensureDatabase = exports.formatAnalyticsConnectionError = exports.getLastSuccessfulAnalyticsConfigSummary = exports.getAnalyticsConfigSummary = void 0;
+exports.listAnalyticsPreaggregated = exports.queryAnalytics = exports.getInitializedAnalyticsPool = exports.getAnalyticsPool = exports.initializeAnalyticsPostgres = exports.ensureTables = exports.ensureDatabase = exports.formatAnalyticsConnectionError = exports.getLastSuccessfulAnalyticsConfigSummary = exports.getAnalyticsConfigSummary = void 0;
 const pg_1 = __importDefault(require("pg"));
 const databaseTargets_1 = require("../config/databaseTargets");
 const planPromoCodes_schema_1 = require("./planPromoCodes.schema");
@@ -1738,6 +1738,14 @@ const getAnalyticsPool = async () => {
     return analyticsPool;
 };
 exports.getAnalyticsPool = getAnalyticsPool;
+// Read-only request paths must never trigger database/schema initialization.
+const getInitializedAnalyticsPool = () => {
+    if (!analyticsPool) {
+        throw Object.assign(new Error("Authentication storage is not ready."), { status: 503 });
+    }
+    return analyticsPool;
+};
+exports.getInitializedAnalyticsPool = getInitializedAnalyticsPool;
 const queryAnalytics = async (text, params) => {
     const pool = await (0, exports.getAnalyticsPool)();
     return pool.query(text, params);

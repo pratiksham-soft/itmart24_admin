@@ -7,6 +7,8 @@ import {
 } from "./services/analyticsPostgres.service";
 import { startBlogJobScheduler } from "./services/blogJobScheduler.service";
 import { startNotificationsSyncLoop } from "./services/notifications.service";
+import { seedB2BLeadZonePlans } from "./services/userPortalPlans.service";
+import { startEditorialWorker } from "./services/productEditorialWorker.service";
 //import { startProductRankingScheduler } from "./services/productRankingScheduler.service";
 
 const PORT = process.env.PORT || 5000;
@@ -27,8 +29,28 @@ process.on("uncaughtException", (error) => {
 
 app.listen(PORT, () => {
     console.log(`Backend running on port ${PORT}`);
+    startEditorialWorker();
     //startProductRankingScheduler();
 });
+
+if (
+    String(process.env.SEED_B2B_LEAD_ZONE_PLANS_ON_STARTUP ?? "true")
+        .trim()
+        .toLowerCase() !== "false"
+) {
+    seedB2BLeadZonePlans()
+        .then((plans) => {
+            console.log(
+                `B2B Lead Zone default plans synced to database (${plans.length} plans).`
+            );
+        })
+        .catch((error) => {
+            console.error(
+                "B2B Lead Zone default plans sync failed:",
+                error instanceof Error ? error.message : String(error)
+            );
+        });
+}
 
 const analyticsConfig = getAnalyticsConfigSummary();
 console.log(

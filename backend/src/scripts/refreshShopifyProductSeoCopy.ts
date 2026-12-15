@@ -219,21 +219,11 @@ const REQUIRED_SECTION_HEADINGS = [
 const normalizeWhitespace = (value: string) =>
   value.replace(/\s+/g, " ").trim();
 
-const decodeHtmlEntities = (value: string) =>
-  value
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-    .replace(/&apos;/gi, "'")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&#(\d+);/g, (_, code) =>
-      String.fromCharCode(Number(code))
-    )
-    .replace(/&#x([0-9a-f]+);/gi, (_, code) =>
-      String.fromCharCode(parseInt(code, 16))
-    );
+const decodeHtmlEntities = (value: string) => {
+  // HTML input only: decode one layer, using the existing locked dependency.
+  const { decodeHTMLStrict } = require("entities") as typeof import("entities");
+  return decodeHTMLStrict(value);
+};
 
 const sanitizeUrl = (value: string) => {
   if (!value) {
@@ -2316,61 +2306,51 @@ const deriveSeoQualifier = ({
   return "Software Platform";
 };
 
+// Product titles and existing SEO fields are plain text, not HTML inputs.
+const seoProductIdentity = (product: ShopifyProductRecord) => {
+  const title = normalizeWhitespace(product.title);
+  // This optional descriptive suffix is established by the retained VPS title.
+  // Do not split arbitrary hyphens: editions, plans and specifications may differ.
+  const withoutDescriptor = title.replace(
+    /(\bVPS)\s+[–-]\s+Entry-Level Virtual Server with High-Speed Storage$/i,
+    "$1"
+  );
+  return withoutDescriptor || title;
+};
+
 const buildSeoTitle = ({
   product,
-  profile,
-  featurePool,
 }: {
   product: ShopifyProductRecord;
   profile: SourceProfile;
   featurePool: string[];
 }) => {
-  const coreName = extractCoreProductName(product.title);
-  if (isLikelyCategoryLevelTitle(product)) {
-    return truncateSmart(
-      `Best ${coreName} Tools (2026) - Compare & Choose the Right One | ITMart24`,
-      78
-    );
-  }
-
-  const seed = hashString(
-    `${product.productId}-${profile.url}-${featurePool.join("|")}`
-  );
-  const candidates = [
-    `Is ${coreName} Worth It? Features, Pricing & Alternatives | ITMart24`,
-    `${coreName} Review (2026): Features, Pricing & Alternatives | ITMart24`,
-    `${coreName} vs Alternatives: Features, Pricing & Comparison | ITMart24`,
-    `Why Choose ${coreName}? Features, Pricing & Alternatives | ITMart24`,
-  ];
-
-  return truncateSmart(pickVariant(candidates, seed), 78);
+  // No reliable manual/generated provenance exists. Even --force preserves it.
+  if (product.seoTitle.trim() !== "") return product.seoTitle;
+  const identity = seoProductIdentity(product);
+  if (!identity) return "";
+  const brandKey = identity.toLowerCase().replace(/[-\s]/g, "");
+  if (brandKey.includes("itmart24")) return identity;
+  const branded = `${identity} | ITMart24`;
+  // The budget is advisory: discard optional branding, never cut identity.
+  return Array.from(branded).length <= 78 ? branded : identity;
 };
 
 const buildSeoDescription = ({
   product,
-  profile,
-  audience,
 }: {
   product: ShopifyProductRecord;
   profile: SourceProfile;
   audience: string;
 }) => {
-  const coreName = extractCoreProductName(product.title);
-  if (isLikelyCategoryLevelTitle(product)) {
-    return truncateWithEllipsis(
-      `Find the best ${coreName} tools. Compare features, pricing, and use cases to choose the right solution for your needs.`,
-      158
-    );
-  }
-
-  const seed = hashString(`${product.productId}-${profile.url}`);
-  const candidates = [
-    `Looking for ${coreName}? See features, pricing, pros & cons, and compare alternatives before visiting the official website. | ITMart24`,
-    `Explore ${coreName} features, pricing, pros & cons, and alternatives before you visit the official website. | ITMart24`,
-    `Research ${coreName} with key features, pricing notes, pros & cons, and alternatives before visiting the official website. | ITMart24`,
-  ];
-
-  return truncateWithEllipsis(pickVariant(candidates, seed), 158);
+  if (product.seoDescription.trim() !== "") return product.seoDescription;
+  const identity = seoProductIdentity(product);
+  if (!identity) return "";
+  // Identity is the verified fact. Do not infer price, reviews or merchant role.
+  const description = `Explore “${identity}” on ITMart24.`;
+  return Array.from(description).length <= 158
+    ? description
+    : `Explore “${identity}”.`;
 };
 
 const buildBodyHtml = ({
