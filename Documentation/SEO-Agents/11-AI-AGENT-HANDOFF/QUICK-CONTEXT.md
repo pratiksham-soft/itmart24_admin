@@ -1,6 +1,6 @@
 # ITMart24 quick context
 
-Documentation version: 2.5.0 | Updated: 2026-12-13 | Last verified: local evidence inspection 2026-12-13 (historical provider observations retain their own dates); no fresh provider or production test.
+Documentation version: 2.5.0 | Updated: 2026-12-23 | Last verified: local evidence inspection 2026-12-13 (historical provider observations retain their own dates); no fresh provider or production test.
 
 Evidence: Current local source/configuration metadata and retained evidence, inspected without provider calls. Related phases: Phase 1 through Phase 3D.2 as identified below. Limitations: source/configuration presence is not a fresh connection or hosted-rendering test. This documentation grants no execution permission.
 
@@ -98,3 +98,16 @@ Owner-approved 60% business / 40% engineering dual track (engineering holds abov
 - Owner live-tested Vantage MDM 2026-12-13 13:02:26 IST: crawl/fetch/indexing allowed, exact canonical, 1 valid breadcrumb, 1 invalid Product snippet; live schema category "Accounting Software Services" vs stored "Digital Services / Business Software & IT Services" (cause unknown); "Paid 2.75 monthly", currency/billing unit unverified. Vantage only — not a catalog-wide defect.
 - Owner manually submitted one Vantage MDM indexing request ("priority crawl queue"); indexing still pending, no guarantee, do not resubmit. Owner-authorized provider action, not an agent mutation.
 - Next business: monitor without resubmitting; Odoo-powered CPQ next; continue live indexability verification with separately authorized submissions; FRANS/MirrorFly/Automotive preparation (ReWords sixth, provisional); internal-link/category accuracy only when justified; Vantage vendor clarification. No catalog-wide noindex correction; VGP05-C1 stays verification-first and separately authorized.
+
+## Vendor production milestones and VENDOR-CONVERSION-01 - 2026-12-23
+
+Latest state, superseding the older vendor figures above while preserving them as history:
+
+- Inventory: **32 vendor-listed products / 29 vendor IDs** (23 December export); **25 eligible products across 24 vendor profiles**; five incomplete registrations and two unresolved iPad kiosk duplicates excluded where appropriate.
+- Completed: SEO-PUBLISH-01..04; VENDOR-SEO-01 preparation; ten vendor-product SEO publications (native SEO title/description + features, short description, summary, use cases, keywords - all exact readback); VENDOR-DISCOVERY-01 theme deployment to theme 167385727215 (5/5 files exact SHA-256 readback); vendor-profile product-reference publication (11 added, 12 preserved, 2 duplicates excluded, 25 links verified in initial HTML, 24 profiles HTTP 200).
+- Still unpublished for the ten products: improved body description, FAQs, contextual internal links and Pros & Cons (protected editorial gate; release, authenticated approval and IV-08 readback outstanding).
+- Google indexing: Odoo CPQ indexed (13 and 22 December records - separate inspections); OpenMAIC indexed (owner GSC, 23 December); CSFaaS and VoiceTestLab live tests passed but actual indexing not established; other URLs unknown to Google in the 22 December record. A live test is not indexing. The unattributed valid-snippet screenshot is not assigned to a product. R1 correction: an unsupported FRANS live-test claim was removed from the FRANS outreach material.
+- Organic metrics: the 28-URL GSC 90-day report (22 Sep-20 Dec 2026 PT, retrieved 22 December) returned no page rows. Impressions, clicks, CTR and position are UNKNOWN, not zero. GA4 latest90 (14 Sep-12 Dec) has no vendor rows except an explicit zero for MirrorFly.
+- VENDOR-CONVERSION-01: 11 personalized assessments and 11 outreach email drafts prepared for owner review (ten published products + OpenMAIC). No email sent; no send date, payment or revenue invented. Tracker is offline CSV.
+- Subscription plan catalogue is dynamic from Firestore; no authoritative plan/price export was available offline. Emails name no plan or price and point vendors to https://vendor.itmart24.com. Business/Enterprise subscription values gate verified badges; Enterprise gates the vendor-profile link (theme source).
+- Temporary routing: for three days OpenCode is the primary working agent while Codex credits are limited (~30%). Operational decision only; the permanent hybrid policy and all gates are unchanged.

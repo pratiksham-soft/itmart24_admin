@@ -18,7 +18,7 @@ const state=db=>JSON.stringify([...db.records]);
 const input=(op='op-a',mode='sync')=>({productId:'p1',mode,holder:'holder',ttlMs:60000,operationId:op,expected:{adminDocumentId:'p1',shopifyProductId:111}});
 
 function admin(db,boundary={},meta=async()=>{}){
- const store=load('services/productEditorial.body.store.ts',{'./shopifyHttp':{shopifyRest:{put:async()=>{throw new Error('UNEXPECTED_PUT');},post:async()=>{throw new Error('UNEXPECTED_POST');},...boundary}},'../config/firebaseAdmin':{firestore:db},'./productEditorial.body.domain':domain,'./productEditorial.domain':core});
+ const store=load('services/productEditorial.body.store.ts',{'./shopifyHttp':{shopifyRest:{get:async()=>({status:200,data:{product:{id:111,handle:'p1',body_html:'<p>Unchanged remote vendor body</p>'}}}),put:async()=>{throw new Error('UNEXPECTED_PUT');},post:async()=>{throw new Error('UNEXPECTED_POST');},...boundary}},'../config/firebaseAdmin':{firestore:db},'./productEditorial.body.domain':domain,'./productEditorial.domain':core});
  const service=load('services/productEditorial.body.service.ts',{'../config/firebaseAdmin':{firestore:db},'./productEditorial.body.store':store,'./productEditorial.body.domain':domain,'./productEditorial.domain':core});
  const http={put:async()=>{throw new Error('UNEXPECTED_PUT');},post:async()=>({status:200,data:{data:{publications:{nodes:[],edges:[]}}}}),get:async()=>{throw new Error('UNEXPECTED_GET');},...boundary};
  const writer=load('services/shopifyProductSync.ts',{'./shopifyHttp':{shopifyRest:http},'./shopifyProductMapper':load('services/shopifyProductMapper.ts'),'./shopifyMetafields':{setProductMetafields:meta},'../config/firebase':{firestore:db},'./productEditorial.body.service':service});

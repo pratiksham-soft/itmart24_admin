@@ -32,6 +32,8 @@ import {
   normalizeDeleteListItem,
 } from "../services/productDeletion.service";
 import { validateGenericUrl } from "../utils/urlValidation";
+import { getProductSubmissionSummary } from "../services/productSubmission.service";
+import { applyProductCreatedDateRange, getStatusProductQuery, matchesProductListFilters, parseProductListFilters, productListMetadata, PRODUCT_FILTER_FIELDS } from "../services/productListFilters.service";
 
 type FirestoreProductData = {
   vendorId: string;
@@ -255,6 +257,9 @@ const sanitizeUpdatePayload = (
             "lease",
             "allowCreate",
             "executionOptions",
+            "submission",
+            "submissionSummary",
+            "submittedAt",
           ].includes(key)
         ) {
           return accumulator;
@@ -328,6 +333,11 @@ type ProductAdminListItem = {
   vendorId: string;
   businessName: string;
   status: string;
+  source: string;
+  recordedSource: string;
+  createdAt: string | null;
+  updatedAt: string | null;
+  claimedAt: string | null;
   shopifyProductURL: string | null;
   vendor: {
     basic: {
@@ -440,6 +450,7 @@ const filterDeleteProductsBySearch = (
 const normalizeAdminProductListItem = (
   product: any
 ): ProductAdminListItem => ({
+  ...productListMetadata(product),
   id: product.id,
   vendorId: product.vendorId,
   businessName: product.vendorResolved.businessName,
@@ -524,6 +535,7 @@ const buildDeleteAdminProductListItems = async (
 
     return {
       ...normalizedItem,
+      ...productListMetadata(product),
       businessName: product.vendorResolved?.businessName ?? "",
     } satisfies ProductDeleteListItem;
   });
@@ -552,10 +564,27 @@ const sendPaginatedAdminProductsResponse = async ({
     typeof req.query.search === "string" ? req.query.search.trim() : "";
 
   try {
-    if (searchQuery) {
-      const snapshot = await orderedQuery.get();
+    const filters = parseProductListFilters(req.query);
+    if (searchQuery || filters.source !== "all" || filters.fromMs !== null || filters.toExclusiveMs !== null) {
+      const datedQuery = applyProductCreatedDateRange(orderedQuery, filters);
+      const snapshot = await datedQuery.select(...PRODUCT_FILTER_FIELDS).get();
+      const matches = snapshot.docs.filter(doc => matchesProductListFilters(doc.data(), filters));
+      if (!searchQuery) {
+        const totalCount = matches.length;
+        const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+        const page = Math.min(requestedPage, totalPages);
+        const refs = matches.slice((page - 1) * pageSize, page * pageSize).map(doc => doc.ref);
+        const docs = refs.length ? (await firestore.getAll(...refs)).filter(doc => doc.exists) as FirebaseFirestore.QueryDocumentSnapshot[] : [];
+        res.json({ success: true, count: totalCount, data: await buildAdminProductListItems(docs), page, pageSize, totalPages, hasMore: page < totalPages, nextCursor: null });
+        return;
+      }
+      const docs: FirebaseFirestore.QueryDocumentSnapshot[] = [];
+      for (let offset = 0; offset < matches.length; offset += 200) {
+        const refs = matches.slice(offset, offset + 200).map(doc => doc.ref);
+        docs.push(...(await firestore.getAll(...refs)).filter(doc => doc.exists) as FirebaseFirestore.QueryDocumentSnapshot[]);
+      }
       const filteredProducts = filterAdminProductsBySearch(
-        await buildAdminProductListItems(snapshot.docs),
+        await buildAdminProductListItems(docs),
         searchQuery
       );
       const totalCount = filteredProducts.length;
@@ -598,7 +627,7 @@ const sendPaginatedAdminProductsResponse = async ({
     });
   } catch (error: any) {
     console.error(errorMessage, error);
-    res.status(500).json({
+    res.status(error.statusCode || 500).json({
       success: false,
       message: error.message || errorMessage,
     });
@@ -794,13 +823,7 @@ router.get("/delete-list", async (req, res) => {
  * Fetch all pending products
  */
 router.get("/pending", async (req, res) => {
-  const filterQuery = firestore
-    .collection("products")
-    .where("lifecycleStatus", "==", "pending")
-    .where("ownership.claimed", "!=", true);
-  const orderedQuery = filterQuery
-    .orderBy("ownership.claimed")
-    .orderBy("createdAt", "desc");
+  const { filterQuery, orderedQuery } = getStatusProductQuery(firestore, "pending");
 
   return await sendPaginatedAdminProductsResponse({
     req,
@@ -899,11 +922,7 @@ router.get("/pending", async (req, res) => {
  * Fetch claimed + pending products
  */
 router.get("/claimed", async (req, res) => {
-  const filterQuery = firestore
-    .collection("products")
-    .where("ownership.claimed", "==", true)
-    .where("lifecycleStatus", "==", "pending");
-  const orderedQuery = filterQuery.orderBy("createdAt", "desc");
+  const { filterQuery, orderedQuery } = getStatusProductQuery(firestore, "claimed");
 
   return await sendPaginatedAdminProductsResponse({
     req,
@@ -998,11 +1017,7 @@ router.get("/claimed", async (req, res) => {
  * Fetch all active products
  */
 router.get("/active", async (req, res) => {
-  const filterQuery = firestore
-    .collection("products")
-    .where("lifecycleStatus", "==", "active")
-    .where("shopify.shopifyStatus", "==", "active");
-  const orderedQuery = filterQuery.orderBy("createdAt", "desc");
+  const { filterQuery, orderedQuery } = getStatusProductQuery(firestore, "active");
 
   return await sendPaginatedAdminProductsResponse({
     req,
@@ -1128,10 +1143,7 @@ router.get("/active", async (req, res) => {
  * Fetch rejected products
  */
 router.get("/rejected", async (req, res) => {
-  const filterQuery = firestore
-    .collection("products")
-    .where("lifecycleStatus", "==", "rejected");
-  const orderedQuery = filterQuery.orderBy("createdAt", "desc");
+  const { filterQuery, orderedQuery } = getStatusProductQuery(firestore, "rejected");
 
   return await sendPaginatedAdminProductsResponse({
     req,
@@ -1230,10 +1242,7 @@ router.get("/rejected", async (req, res) => {
  * Fetch on-hold products
  */
 router.get("/on-hold", async (req, res) => {
-  const filterQuery = firestore
-    .collection("products")
-    .where("lifecycleStatus", "==", "on-hold");
-  const orderedQuery = filterQuery.orderBy("createdAt", "desc");
+  const { filterQuery, orderedQuery } = getStatusProductQuery(firestore, "on-hold");
 
   return await sendPaginatedAdminProductsResponse({
     req,
@@ -1940,13 +1949,16 @@ router.get("/:id", async (req, res) => {
       ...(snapshot.data() as FirestoreProductData),
     };
 
-    const [enrichedProduct] =
-      await enrichProductsWithVendors([product]);
+    const [[enrichedProduct], submissionSummary] = await Promise.all([
+      enrichProductsWithVendors([product]),
+      getProductSubmissionSummary(firestore, product),
+    ]);
 
     res.json({
       success: true,
       data: {
         ...enrichedProduct,
+        submissionSummary,
         businessName:
           enrichedProduct?.vendorResolved
             ?.businessName ?? null,

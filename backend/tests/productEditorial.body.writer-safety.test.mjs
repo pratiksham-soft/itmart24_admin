@@ -154,7 +154,8 @@ function routeFixture(db){
  const calls=[],a=admin(db,{put:async(url,payload)=>{calls.push({method:'PUT',url,payload});return{status:200,data:{product:{id:111,handle:'p1'}}};}});
  const unused=new Proxy({}, {get:(_,key)=>key==='__esModule'?false:()=>{throw Error('UNEXPECTED_ROUTE_DEPENDENCY '+String(key));}});
  const mocks={'../config/firebase':{firestore:db},'firebase-admin':{__esModule:true,default:{firestore:{Timestamp:class FixtureTimestamp{},FieldValue:{serverTimestamp:()=> 'fixture-time',delete:()=> 'fixture-delete'}}}},'../services/shopifyProductSync':a.writer,'../utils/enrichProductsWithVendors':{enrichProductsWithVendors:async p=>p}};
- for(const n of ['../services/shopifyProductImport','../services/productsSyncLogs.service','../services/productsSyncProgress.service','../services/firestoreExport.service','../services/productDeletion.service','../utils/urlValidation'])mocks[n]=unused;
+  for(const n of ['../services/shopifyProductImport','../services/productsSyncLogs.service','../services/productsSyncProgress.service','../services/firestoreExport.service','../services/productDeletion.service','../utils/urlValidation'])mocks[n]=unused;
+  mocks['../services/productSubmission.service']=load('services/productSubmission.service.ts');
  const router=load('routes/products.routes.ts',mocks).default;
  const request=(body,method='PATCH',url='/p1')=>new Promise((resolve,reject)=>{
   const req={method,url,headers:{},socket:{},connection:{},body};

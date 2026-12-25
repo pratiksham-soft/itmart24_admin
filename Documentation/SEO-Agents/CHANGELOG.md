@@ -1,6 +1,6 @@
 # Documentation changelog
 
-Documentation version: 2.5.0 | Updated: 2026-12-13 | Last verified: local source/configuration/evidence inspection 2026-12-13 (previous 2026-12-12); no fresh provider or production test.
+Documentation version: 2.5.0 | Updated: 2026-12-23 | Last verified: local source/configuration/evidence inspection 2026-12-13 (previous 2026-12-12); no fresh provider or production test.
 
 Evidence: machine metadata, actual source paths and linked historical receipts. Related work: Phase 1-3D.2; this documentation-only continuity task. Limitations: dated state is not an evergreen live lookup.
 
@@ -26,6 +26,42 @@ Evidence: machine metadata, actual source paths and linked historical receipts. 
 ## Level 3 - Future entries
 
 Record date/version, exact change, authoritative source and limitations. Update targeted subjects/state/handoff; do not erase superseded historical receipts or silently convert local changes into deployed status. See documentation update protocol.
+
+## 2026-12-23 - VENDOR-CONVERSION-01: vendor visibility and conversion activation
+
+- Recovered context from the permanent knowledge base and the latest evidence under `itmart24_seo_audit`. Inventory reconciled to **32 vendor-listed products across 29 vendor IDs** (23 December export), with **25 eligible products across 24 vendor profiles**. Five incomplete registrations and the two unresolved iPad kiosk duplicates remain excluded where appropriate.
+- Editorial publication status reconciled for the ten VENDOR-SEO-PUBLISH-01 products: native SEO title/description and five content metafields (features, short description, summary, use cases, keywords) are **PUBLISHED AND VERIFIED**; improved body descriptions, FAQs, contextual internal links and Pros & Cons remain **BLOCKED BY EXISTING SAFETY GATE** (release, authenticated Admin approval and IV-08 independent readback still required).
+- Google Search Console and GA4 read-only MCP tools are registered in the project but **were not exposed to this OpenCode session**. No fresh provider query was made and no connector or credential was changed. Retained evidence was reused: the 28-URL GSC 90-day report (2026-09-22..2026-12-20 PT, retrieved 22 December) returned **no page rows**, so impressions, clicks, CTR and position are UNKNOWN, not zero; the 22 December indexed-state record has **1 indexed (Odoo CPQ)** and **27 unknown to Google** (the earlier 13 December record covered only the original 14).
+- R1 correction (same date): all **70 published field records** were confirmed product-specific - 20 native SEO fields in `vendor-seo-publish-01/PUBLICATION_RESULTS.md` and 50 metafields in `.fields-result.json` with per-product readback timestamps. The Odoo CPQ crawl chronology was corrected: the 13 December inspection recorded last crawl 15 November, the 22 December inspection 17 December - separate inspections, not one record. A previously reported **FRANS live URL test was not supported** by the evidence (the 23 December live-test table covers CSFaaS, VoiceTestLab and OpenMAIC) and was removed from the FRANS assessment, email, tracker and performance CSV. No production change or email send occurred.
+- Owner-supplied GSC evidence (23 December): **OpenMAIC is indexed** (Googlebot smartphone crawl 3:38:47 PM IST, canonical correct); **CSFaaS live test passed** (crawl/indexing allowed, canonical correct) but actual indexing is not established. The owner's third screenshot with valid Product/Merchant snippets is **not attributed** to any product because the URL is not visible.
+- Prepared **11 individualized visibility assessments** and **11 personalized outreach email drafts** for the ten SEO-published products plus OpenMAIC (deduplicated by vendor ID). No email was sent. Created an offline conversion tracker with no invented send dates, payments or revenue.
+- Subscription-plan catalogue is loaded dynamically from Firestore and no authoritative plan-name/price export was available offline; emails therefore do not invent plan names or prices and direct vendors to the vendor portal. Source inspection confirms Business/Enterprise subscription values gate verified badges and Enterprise gates the vendor-profile link.
+- Affiliate/referral/sponsored/advertising opportunities: no genuine established arrangement was found in the available evidence; none was invented. No destination URL, affiliate identifier or advertising configuration was changed.
+- Temporary owner decision recorded as operational, not permanent policy: for three days OpenCode is the primary working agent while Codex credits are limited (~30% remaining). The approved risk-based hybrid model, independent verification requirements and all ownership/publication/deployment gates are unchanged.
+- No application source, production record, Shopify resource, Firestore document, vendor record, subscription record or editorial content was modified. No outreach was sent. No paid API or advertising was used.
+- Deliverables: `D:\IT MART24\System_Programs\itmart24_seo_audit\vendor-conversion-01`.
+
+## 2026-12-23 - VENDOR-DISCOVERY-01 production theme deployment
+
+- Owner explicitly authorized deployment of the independently verified VENDOR-DISCOVERY-01 theme changes. Live theme confirmed through the Shopify Admin API before writing: **167385727215, "ITMart24 Production 2026-12-06", role `main`**, store `2dnxp3-uy.myshopify.com`.
+- Five theme assets were deployed through the Admin API asset endpoint: `snippets/product-structured-data.liquid`, `sections/vendor-profile-page.liquid`, `sections/related-products.liquid`, `templates/robots.txt.liquid`, `templates/product.json`. No other asset, product, collection, vendor, price, subscription or ownership record was changed.
+- Original live versions were captured for rollback before deployment (`shopify_theme/temp/vendor-discovery-01-rollback-20261223-132626`; manifests copied to `shopify_theme/docs/reports/vendor-discovery-01/`).
+- **Exact readback PASS: 5/5 files byte-identical by SHA-256** to the deployed local versions.
+- **Public verification (ordinary requests, no 429 bypass):** CSFaaS and OpenMAIC now emit `WebPage` JSON-LD with no ineligible Product; VoiceTestLab emits `Product` with a genuine free Offer (price 0) and no invented rating; the related-products section contains 8 server-rendered product anchors; the vendor profile page renders the product section and a standard view-all anchor; `robots.txt` serves no vendor-filter Allow and keeps the filter/sort Disallows; product and vendor canonicals are correct and the pages are indexable.
+- The robots vendor-filter Allow was **not** deployed: arbitrary query order makes a narrow exception unsafe, so the original crawl protections were preserved as instructed.
+- Local regression: structured data **17/17**, robots **19/19**; Theme Check **0 errors** in the changed files.
+- Vendor product cards on a profile without product-reference metafields remain JavaScript-filled; the vendor-filtered collection remains crawler-disallowed by design. Google Rich Results / URL Inspection revalidation is pending recrawl and was not run from this session.
+- No indexing request, ranking, traffic or revenue outcome is claimed. Evidence: `shopify_theme/docs/reports/VENDOR-DISCOVERY-01-DEPLOYMENT-REPORT.md` and `shopify_theme/docs/reports/vendor-discovery-01/`.
+
+## 2026-12-22 - Revised effort distribution and CAT-GROWTH-01
+
+- Owner approval 2026-12-22: overall effort distribution 30% existing content/SEO/indexing, 20% strategic category development, 10% vendor and consumer participation, 40% engineering and technical safety. The 60% business / 40% engineering allocation is unchanged.
+- CAT-GROWTH-01 executed as an offline, read-only category inventory and growth-opportunity assessment. Planning only; **not owner-accepted**. No provider request, production mutation, product/collection change, indexing request or Git mutation.
+- Inventory: 1,261 final categories (1,261 unique handles) - EMPTY 658, VERY_THIN 123, DEVELOPING 104, ESTABLISHED 136, STRONG 233, MATURE 3, UNKNOWN 4. Membership sum 8,565 is not a catalog total (multi-collection overlap).
+- 17/17 noindex collection URLs reconciled: 16 had zero products in the June 2026 readback (consistent with intentional empty-collection noindex, unverified for December); one had 1 product. No live directive was read and no noindex was removed.
+- Selected Phase 4H planning brought forward; Phase 4H remains not implemented/complete.
+- Documents updated: PROJECT_STATE.json, 13-ROADMAP-AND-PENDING-TASKS.md, ITMART24-ENTERPRISE-GROWTH-STRATEGY.md, CHANGELOG.md.
+- Deliverables: `D:\IT MART24\System_Programs\itmart24_seo_audit\cat-growth-01`.
 
 ## Version 2.5.0 — Phase 4C.3A-3 local acceptance, permanent hybrid model and Local QA priority, 2026-12-13
 
@@ -91,6 +127,18 @@ This CHANGELOG.md before-edit fingerprint was 54784 bytes / `c31ab0fcc2de00c8ae3
 Updated Project Sources upload list: PROJECT_STATE.json, CHANGELOG.md, 13-ROADMAP-AND-PENDING-TASKS.md, ITMART24-ENTERPRISE-GROWTH-STRATEGY.md, README.md, 11-AI-AGENT-HANDOFF/MASTER-HANDOFF.md, 11-AI-AGENT-HANDOFF/QUICK-CONTEXT.md, 11-AI-AGENT-HANDOFF/CHATGPT-CONTEXT-BOOTSTRAP.md.
 
 Evidence for this addendum: `D:\IT MART24\System_Programs\itmart24_seo_audit\vendor-growth-pilot\doc-growth-01` (documentation update report, change inventory, validation results, project sources update list, artifact SHA-256 sums) plus the VGP-01..VGP-05 and `local-qa-01-independent-verification` evidence directories.
+
+### v2.5.0 maintenance addendum - VGP-06 vendor growth baseline update, 20 December 2026
+
+Documentation-only reconciliation of the supplied 20 December 2026 CSV export under Assignment VGP-06. No production/provider/API/database/Shopify/application/Git/browser action, deployment or publication. Documentation version remains 2.5.0.
+
+- Recorded updated baseline: 28 active vendor-listed product records across 25 vendor IDs. Preserved the original 13 December 2026 baseline of 14 records across 11 vendors; all 14 original identities unchanged (0 missing/changed).
+- Recorded 14 additional product records across 14 additional vendor IDs; the owner confirmed on 20 December 2026 that all 14 additional vendors are genuine external vendors.
+- Recorded category distribution: overall AI Tools 17 / Software 10 / Digital Services 1; original baseline 5 / 8 / 1; additional 12 / 2 / 0.
+- Recorded observed registration completeness: explicit Registration status for 5 records (2 completed, 2 incomplete, 1 failed; 23 blank/not recorded); 1 missing Thumbnail URL (FigCAD); subscription linkage 22 linked/active, 6 unlinked (5 linked use `repair_free_`-prefixed IDs); existing iPad kiosk suspected duplicate pair preserved, 0 new suspected pairs.
+- Distinguished observed export values from independently verified defects: 0 new verified defects; CSFaaS registration failure, FigCAD empty thumbnail field, blank/incomplete states and subscription flags are export observations only. Did not assume growth in traffic, revenue, total registered vendors or total active catalog listings.
+- Preserved VGP-01..VGP-05 evidence, qualifications and pending recommendations; preserved DOC-GROWTH-01/R1 corrections; preserved all engineering, containment, editorial and production release blockers.
+- Evidence: `D:\IT MART24\System_Programs\itmart24_seo_audit\vendor-growth-pilot\vgp-06` (updated inventory, reconciliation, implementation report, change inventory, artifact SHA-256 sums).
 
 ## Version 2.4.0 — Phase 4C.3A-3 bounded writer-safety trial, 2026-12-12
 
@@ -319,3 +367,45 @@ Actual isolated writer checks pass 16/16, reproducing the overwrite and linkage 
 Next: bounded OpenCode implementation and Codex verification, separately authorized coordinated deployment, exact owner field/body approval, fresh Shopify/protected-field rollback and conflict/readback gates, then one RISE-1 publication. Refresh measurement immediately before that future release; traffic growth and production publication remain uncompleted.
 
 [Ownership report](<../../../itmart24_seo_audit/phase-4c2b-preparation/FINAL_CONTENT_OWNERSHIP_REPORT.md>) | [OpenCode ownership assignment](<../../../itmart24_seo_audit/phase-4c2b-preparation/OPENCODE_CONTENT_OWNERSHIP_HANDOFF.md>) | [RISE-1 owner packet](<../../../itmart24_seo_audit/phase-4c2b-preparation/RISE_1_PUBLICATION_READY_PACKET.md>) | [Publication execution handoff](<../../../itmart24_seo_audit/phase-4c2b-preparation/PUBLICATION_EXECUTION_HANDOFF.md>)
+
+
+## CAT-GROWTH-02 owner acceptance and CAT-GROWTH-03 authorization — 22 December 2026
+
+CAT-GROWTH-02 execution status remains **PARTIALLY COMPLETED — EVIDENCE LIMITATIONS**. Separate owner decision: **OWNER ACCEPTED WITH DOCUMENTED LIMITATIONS — 2026-12-22**. Historical evidence is unchanged; acceptance does not convert the investigation into a fully completed commercial verification.
+
+Current dated memberships/confirmed ACTIVE counts are AI Code Generator Software **20/20**, Billing and Invoicing **21/21**, Public Cloud Hosting **2/2**. All three recorded GSC inspections returned indexed with matching user/Google canonicals; these are indexed-state observations, not live Google tests. AI code latest90 (22 September–20 December 2026 PT) has 16 impressions, zero clicks, average position26.5. Latest/previous28 all pilots and Billing/Public Cloud latest90 returned no rows; missing data is unknown, not zero demand. Latest default-final property activity was20 December without an independent completeness certificate. GA4 storefront organic exact-landing reports returned no rows; engagement, referrals and revenue remain unestablished. GA4 Etc/GMT and GSC PT boundaries differ.
+
+CAT-GROWTH-01 reconciliation: **599 populated +658 empty +4 missing =1,261**; 70 empty provisional shortlist keyword matches are not independently verified high-intent opportunities; 62 historical GSC collection rows map to58 inventory categories (four system/promotional rows). Historical membership did not independently prove ACTIVE status. CAT-GROWTH-02 normalized scores remain low-confidence: AI45.71 at70% evidence coverage, Billing62.00 at50%, Cloud53.33 at60%; no scientifically validated ranking or revenue forecast.
+
+Owner selected **AI Code Generator Software** (`ai-code-generator-software`, internal category `j9z8iFMDRU2nOIOB842i`, Shopify491236327663) as the **first experimental category pilot under uncertainty**, not the strongest verified commercial opportunity. **CAT-GROWTH-03 is authorized and in progress**: Codex research of six existing listings (GitHub Copilot, Cursor, OpenAI Codex, Tabnine, Continue, Sourcegraph Cody), unpublished editorial/comparison/collection proposals, bounded verification and these four documentation updates. CAT-GROWTH-03 is not complete or owner-accepted at authorization. Evidence: `D:\IT MART24\System_Programs\itmart24_seo_audit\cat-growth-03`.
+
+No application implementation, Shopify/Firestore modification, synchronization, ownership activation, publication, indexing request, browser launch, production change or deployment is authorized. Preserve **LOCAL-QA-01 as next engineering priority**, Phase4C.3A-3 bounded local acceptance, IV-08 and every other editorial/containment/publication/production gate, **Phase4H PENDING/NOT IMPLEMENTED**, all existing backlog IDs/priorities, historical vendor/catalog baselines and **60% business /40% engineering** allocation. No TOOL_REGISTRY, architecture or working-instruction change is authorized. CAT-GROWTH-02 evidence: `D:\IT MART24\System_Programs\itmart24_seo_audit\cat-growth-02`.
+
+
+## CAT-GROWTH-03 research assessment — 22 December 2026
+
+Execution outcome: **PARTIALLY COMPLETED — EVIDENCE LIMITATIONS**. Delivered for ChatGPT and owner review; **CAT-GROWTH-03 is not owner-accepted**. This dated assessment follows the authorization entry above. Six existing identities were investigated: four draft research packets complete with limitations, Continue partial and Sourcegraph Cody blocked for current marketing. There are 37 verified official-document claims and four qualified provider-policy claims among 58 evidence rows; 24 unique official pages returned content (23 product-relevant). No hands-on testing is claimed. Current identity/plan/lifecycle exceptions remain explicit, including Cursor's provider-announced identity change, Continue hosted continuity, restricted Cody sources, unavailable Tabnine pricing and conflicting allowance/privacy wording.
+
+All content remains unpublished proposals. Research used six public search invocations (12 individual queries) and 35 conservatively counted official-source retrieval attempts out of 36. No Shopify, Firestore, GSC, GA4, storefront, paid/SerpApi, external generation, browser or application request/launch occurred. Application source, tests, configuration, dependencies and historical CAT-GROWTH-01/02 evidence were preserved within the recorded fingerprint/Git checks. Only the four authorized permanent documentation files were changed. Evidence and validation: `D:\IT MART24\System_Programs\itmart24_seo_audit\cat-growth-03`.
+
+CAT-GROWTH-02 still has its original partial execution status and separate owner acceptance with documented limitations on 2026-12-22. AI Code Generator Software remains an owner-approved experiment under uncertainty. LOCAL-QA-01 remains the next engineering priority; Phase 4C.3A-3, IV-08 and every outstanding ownership, containment, publication and production release gate remain unchanged. Phase 4H remains pending and not implemented. No CAT-GROWTH-04 execution, implementation, claiming, synchronization, publication or deployment is authorized by this assessment. The proposed next step is bounded owner/ChatGPT editorial review and unresolved identity/lifecycle clarification, subject to separate authorization.
+
+
+## SEO-PUBLISH-01 through SEO-PUBLISH-04 - consolidated production record, 23 December 2026
+
+The owner explicitly authorized these narrow direct Shopify operations and accepted temporary Shopify/Admin divergence. This records completed provider storage publication, not a blanket release of application editorial infrastructure or proof of public rendering, search visibility or revenue growth.
+
+| Assignment | Specifically published and read back | Protected fields | Public storefront |
+|---|---|---|---|
+| SEO-PUBLISH-01 (22 December IST) | Exact SEO title/description for GitHub Copilot, OpenAI Codex and Tabnine | PASS all three | Three HTTP429 responses; no retries |
+| SEO-PUBLISH-02 (23 December IST) | AI Code Generator Software collection SEO title/description | PASS; 20 memberships preserved | HTTP429; unverified |
+| SEO-PUBLISH-03 (23 December IST) | Nine evidence-selected product SEO title/description updates: Check Point Firewall, Funnelback, PocketHRMS Attendance, Hostinger KVM1, Spillman Flex, Viewpoint Vista, Deliverect, Tailornova and Google Workspace Business Starter | PASS all nine; unsafe/ambiguous candidates and prior four pages excluded | First read HTTP429; further host reads held |
+| SEO-PUBLISH-04 (23 December IST) | AI Code Generator Software description introduction plus existing live-theme keys custom.seo_intro, custom.seo_buying_guide (rich text) and custom.seo_faqs (JSON) | PASS exact readback; SEO-PUBLISH-02, 20 memberships, identity/URL, template, publication and unrelated fields preserved; active template/banner unchanged | HTTP429; no retry or bypass; public rendering unverified |
+
+SEO-PUBLISH-04 publishes buyer guidance, assistant/agent distinctions, IDE/repository fit, privacy/security/deployment, qualified pricing, the 14-dimension/84-cell comparison, eight FAQs and five approved internal links. The research covers six existing records, not all20 collection products. Cursor remains identity-dependent without a current-name annotation; Continue is open-source informational only; Cody is excluded from purchase recommendations. No unpublished product body is activated. The existing expandable theme region renders the guide/FAQs; the description is a30-word excerpt. Typed values were populated for existing theme keys; zero metafield definitions, theme changes or infrastructure were created.
+
+There are13 distinct metadata resources (12 products and one collection); the SEO-PUBLISH-04 editorial collection is that same collection, not a14th unique page. GSC latest returned activity was20 December: latest28 23November-20December and latest90 22September-20December2026 PT. Those are pre-publication baselines, not measured uplift. Missing/anonymized rows remain unknown. Vendor ownership, affiliate agreements, provider referral delivery and revenue were not established by these operations. No GA4 or revenue attribution claim follows from saving content.
+
+Original values and rollback conditions remain in each immutable assignment report under `D:\IT MART24\System_Programs\itmart24_seo_audit\seo-publish-01` through `seo-publish-04` (`PUBLICATION_RESULTS.md`). No Admin/Firestore synchronization, product-body edit, ownership activation, application/theme deployment or indexing request occurred. Future broad synchronization could overwrite direct Shopify changes and requires separate authorization.
+
+Preserve LOCAL-QA-01 as next engineering priority; Phase4C.3A-3 bounded local acceptance; IV-08 and every remaining independent readback, ownership, rollback, containment, publication and production release requirement. Phase4H remains PENDING/NOT IMPLEMENTED. All39 backlog IDs/priorities, historical vendor/catalog baselines,60% business/40% engineering allocation and CAT-GROWTH historical execution/acceptance distinctions remain intact. These narrowly authorized provider publications do not resolve those engineering requirements, accept another milestone or authorize subsequent implementation.

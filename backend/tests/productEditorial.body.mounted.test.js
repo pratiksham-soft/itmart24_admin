@@ -15,6 +15,7 @@ const service=load("services/productEditorial.body.service.ts",{"../config/fireb
 
 const unused=new Proxy({}, {get:(_,key)=>key==="__esModule"?false:()=>{state.externalCalls++;throw new Error("Unrelated feature invoked: "+String(key));}});
 const productsMocks={"../config/firebase":{firestore:db},"firebase-admin":{__esModule:true,default:{}}};
+productsMocks["../services/productSubmission.service"] = require("../src/services/productSubmission.service");
 for(const n of ["../services/shopifyProductSync","../utils/enrichProductsWithVendors","../services/shopifyProductImport","../services/productsSyncLogs.service","../services/productsSyncProgress.service","../services/firestoreExport.service","../services/productDeletion.service","../utils/urlValidation"])productsMocks[n]=unused;
 const products=load("routes/products.routes.ts",productsMocks).default;
 const prosExports=load("routes/productEditorial.routes.ts",{"../config/firebaseAdmin":{firestore:db},"../middleware/adminAuth.middleware":middleware,"../services/productEditorial.domain":core,"../services/productEditorial.store":unused,"../services/productEditorial.shopify":unused,"../services/productEditorial.publish":unused,"../services/productEditorialWorker.service":unused});

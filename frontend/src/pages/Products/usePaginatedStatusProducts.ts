@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { getAdminAuthHeaders, readApiError } from "../../services/adminApi";
+import { emptyProductListFilters, productFilterError, productListQuery, type ProductListFilters } from "./productListFilterState";
 
 export type StatusProductRow = {
   id: string;
   vendorId: string;
   businessName: string;
+  source?: string;
+  createdAt?: string | null;
   shopifyProductURL: string | null;
   shopifyStatus?: string;
   shopifyProductId?: number | null;
@@ -63,23 +67,26 @@ export const usePaginatedStatusProducts = ({
   const [page, setPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
+  const [filters, setFiltersState] = useState<ProductListFilters>({ ...emptyProductListFilters });
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
+  const exportBusy = useRef(false);
   const requestIdRef = useRef(0);
   const hasLoadedRef = useRef(false);
   const requestProducts = async (
     requestedPage: number,
     requestedSearchQuery: string
   ) => {
-    const params = new URLSearchParams({
-      page: String(requestedPage),
-      pageSize: String(pageSize),
-    });
+    const params = productListQuery(filters, requestedSearchQuery);
+    params.set("page", String(requestedPage));
+    params.set("pageSize", String(pageSize));
     const trimmedSearchQuery = requestedSearchQuery.trim();
 
     if (trimmedSearchQuery) {
       params.set("search", trimmedSearchQuery);
     }
 
-    const response = await fetch(`${endpoint}?${params.toString()}`);
+    const response = await fetch(`${endpoint}?${params.toString()}`, { headers: getAdminAuthHeaders() });
     const result: PaginatedStatusProductsResponse = await response.json();
 
     if (!response.ok || !result.success) {
@@ -105,6 +112,8 @@ export const usePaginatedStatusProducts = ({
     setError(null);
 
     try {
+      const validationError = productFilterError(filters);
+      if (validationError) throw new Error(validationError);
       const result = await requestProducts(requestedPage, requestedSearchQuery);
 
       if (currentRequestId !== requestIdRef.current) {
@@ -160,11 +169,46 @@ export const usePaginatedStatusProducts = ({
 
   useEffect(() => {
     void fetchProducts(page, debouncedSearchQuery);
-  }, [debouncedSearchQuery, endpoint, page, pageSize]);
+  }, [debouncedSearchQuery, endpoint, page, pageSize, filters]);
 
   const setSearchQuery = (value: string) => {
     setPage(1);
     setSearchQueryState(value);
+  };
+  const setFilters = (value: ProductListFilters) => {
+    requestIdRef.current += 1;
+    setPage(1);
+    setFiltersState(value);
+    setExportError("");
+  };
+  const exportCsv = async () => {
+    if (exportBusy.current) return;
+    exportBusy.current = true;
+    setExporting(true);
+    setExportError("");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 120000);
+    try {
+      const validationError = productFilterError(filters);
+      if (validationError) throw new Error(validationError);
+      const status = endpoint.split("/").pop();
+      if (!["pending", "active", "claimed", "rejected", "on-hold"].includes(status || "")) throw new Error("CSV export is unavailable for this list.");
+      const exportEndpoint = endpoint.replace(/\/[^/]+$/, `/export/${status}`);
+      const response = await fetch(`${exportEndpoint}?${productListQuery(filters, searchQuery)}`, { headers: getAdminAuthHeaders(), cache: "no-store", signal: controller.signal });
+      if (!response.ok) throw new Error(await readApiError(response, "Unable to export products."));
+      if (!response.headers.get("content-type")?.includes("text/csv")) throw new Error("The server did not return a CSV file. Please refresh this page and retry.");
+      const url = URL.createObjectURL(await response.blob());
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `products-${status}-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (exportFailure) {
+      setExportError(controller.signal.aborted ? "The CSV download timed out. Please retry or select a smaller date range." : getErrorMessage(exportFailure));
+    }
+    finally { window.clearTimeout(timeout); exportBusy.current = false; setExporting(false); }
   };
 
   const handlePageClick = (pageNumber: number) => {
@@ -192,6 +236,11 @@ export const usePaginatedStatusProducts = ({
     isPageLoading,
     error,
     searchQuery,
+    filters,
+    setFilters,
+    exporting,
+    exportError,
+    exportCsv,
     setSearchQuery,
     page,
     totalCount,

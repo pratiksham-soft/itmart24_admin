@@ -11,29 +11,12 @@ import {
 } from "../../components/ui/table";
 import ProductSearchBar from "../Products/ProductSearchBar";
 import VendorDetailsModal from "./VendorDetailsModal";
+import VendorListFilters from "./VendorListFilters";
+import {
+  buildVendorsCsv, emptyVendorListFilters, filterVendors, formatVendorDate, vendorFilterError,
+  type Vendor, type VendorListFilters as Filters,
+} from "./vendorListState";
 import { API_BASE_URL } from "../../config/api";
-
-type Vendor = {
-  id: string;
-  businessName: string;
-  businessType: string;
-  country: string;
-  website: string;
-  address: string;
-  agreement: boolean;
-  contactEmail: string;
-  contactName: string;
-  contactPhone: string;
-  email: string;
-  phone: string;
-  regNo: string;
-  taxNumber: string;
-  taxRegistered: string;
-  onboardingStatus: string;
-  logoUrl: string;
-  createdAt: string | null;
-  updatedAt: string | null;
-};
 
 const PAGE_SIZE = 25;
 const inputClassName =
@@ -153,6 +136,9 @@ const Vendors = () => {
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [filters, setFilters] = useState<Filters>({ ...emptyVendorListFilters });
+  const [exportError, setExportError] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [page, setPage] = useState(1);
   const [selectedVendorId, setSelectedVendorId] = useState<string | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -164,16 +150,20 @@ const Vendors = () => {
 
   const fetchVendors = async () => {
     setLoading(true);
+    setLoadError("");
 
     try {
       const response = await fetch(`${API_BASE_URL}/api/vendors`);
       const result = await response.json();
 
-      if (result.success) {
-        setVendors(result.data);
+      if (!response.ok || !result.success || !Array.isArray(result.data)) {
+        throw new Error(result.message || "Failed to fetch vendors");
       }
+      setVendors(result.data);
     } catch (error) {
       console.error("Failed to fetch vendors", error);
+      setVendors([]);
+      setLoadError(error instanceof Error ? error.message : "Failed to fetch vendors");
     } finally {
       setLoading(false);
     }
@@ -192,29 +182,35 @@ const Vendors = () => {
     setSelectedVendorId(vendorIdFromQuery);
   }, [searchParams]);
 
-  const filteredVendors = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+  const filteredVendors = useMemo(
+    () => filterVendors(vendors, filters, searchQuery),
+    [searchQuery, vendors, filters]
+  );
+  const hasActiveFilters = Boolean(searchQuery.trim()) || Object.entries(emptyVendorListFilters)
+    .some(([key, value]) => key !== "dateField" && filters[key as keyof Filters] !== value);
 
-    if (!query) {
-      return vendors;
+  const exportCsv = () => {
+    setExportError("");
+    if (loadError || vendorFilterError(filters) || filteredVendors.length === 0) return;
+    let url: string | undefined;
+    let anchor: HTMLAnchorElement | undefined;
+    try {
+      url = URL.createObjectURL(new Blob([buildVendorsCsv(filteredVendors)], { type: "text/csv;charset=utf-8;" }));
+      anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `vendors-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(anchor);
+      anchor.click();
+    } catch (error) {
+      setExportError(error instanceof Error ? error.message : "Unable to export vendors. Please retry.");
+    } finally {
+      anchor?.remove();
+      if (url) {
+        const downloadUrl = url;
+        window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      }
     }
-
-    return vendors.filter((vendor) =>
-      [
-        vendor.businessName,
-        vendor.contactName,
-        vendor.contactEmail,
-        vendor.email,
-        vendor.phone,
-        vendor.contactPhone,
-        vendor.country,
-        vendor.businessType,
-        vendor.website,
-        vendor.regNo,
-        vendor.onboardingStatus,
-      ].some((value) => value.toLowerCase().includes(query))
-    );
-  }, [searchQuery, vendors]);
+  };
 
   const totalCount = filteredVendors.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
@@ -235,7 +231,8 @@ const Vendors = () => {
 
   useEffect(() => {
     setPage(1);
-  }, [searchQuery]);
+    setExportError("");
+  }, [searchQuery, filters]);
 
   useEffect(() => {
     if (page > totalPages) {
@@ -324,22 +321,38 @@ const Vendors = () => {
           />
         </div>
 
+        <VendorListFilters
+          vendors={vendors}
+          filters={filters}
+          onChange={setFilters}
+          onExport={exportCsv}
+          exportError={exportError}
+          exportDisabled={!!loadError || filteredVendors.length === 0}
+        />
+
+        {loadError && (
+          <div role="alert" className="rounded-lg border border-error-200 p-3 text-sm text-error-600 dark:border-error-500/20 dark:text-error-300">
+            {loadError}
+            <button type="button" onClick={() => void fetchVendors()} className="ml-3 underline">Retry</button>
+          </div>
+        )}
+
         {deleteSuccess ? (
           <div className="rounded-2xl border border-success-200 bg-success-50 px-4 py-3 text-sm text-success-700 dark:border-success-500/20 dark:bg-success-500/10 dark:text-success-300">
             {deleteSuccess}
           </div>
         ) : null}
 
-        {searchQuery && (
+        {!loadError && !vendorFilterError(filters) && (
           <p className="text-sm text-gray-500">
-            {totalCount} matching vendor{totalCount === 1 ? "" : "s"} found.
+            {totalCount} {hasActiveFilters ? "matching " : ""}vendor{totalCount === 1 ? "" : "s"}{hasActiveFilters ? ` of ${vendors.length}` : ""} found.
           </p>
         )}
 
         {filteredVendors.length === 0 ? (
           <p className="text-sm text-gray-500">
-            {searchQuery
-              ? "No vendors match your search."
+            {loadError ? "Vendor data is unavailable." : vendorFilterError(filters) ? "Correct the date range to view vendors." : hasActiveFilters
+              ? "No vendors match your search and filters."
               : "No vendors found."}
           </p>
         ) : (
@@ -353,6 +366,15 @@ const Vendors = () => {
                     </TableCell>
                     <TableCell isHeader className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                       Country
+                    </TableCell>
+                    <TableCell isHeader className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                      Business type
+                    </TableCell>
+                    <TableCell isHeader className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                      Onboarding status
+                    </TableCell>
+                    <TableCell isHeader className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+                      {filters.dateField === "updatedAt" ? "Updated" : "Created"} (IST)
                     </TableCell>
                     <TableCell isHeader className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400">
                       Action
@@ -390,6 +412,15 @@ const Vendors = () => {
 
                       <TableCell className="px-5 py-4 text-theme-sm text-gray-500 dark:text-gray-400">
                         {vendor.country || "-"}
+                      </TableCell>
+                      <TableCell className="px-5 py-4 text-theme-sm text-gray-500 dark:text-gray-400">
+                        {vendor.businessType || "Not recorded"}
+                      </TableCell>
+                      <TableCell className="px-5 py-4 text-theme-sm text-gray-500 dark:text-gray-400">
+                        {vendor.onboardingStatus || "Not recorded"}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap px-5 py-4 text-theme-sm text-gray-500 dark:text-gray-400">
+                        {formatVendorDate(vendor[filters.dateField])}
                       </TableCell>
 
                       <TableCell className="px-5 py-4">

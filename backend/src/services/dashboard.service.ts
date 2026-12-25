@@ -49,6 +49,7 @@ type SubscriptionRecord = {
   id: string;
   vendorId?: string;
   productId?: string;
+  productName?: string;
   plan?: {
     planId?: string;
     planName?: string;
@@ -817,6 +818,7 @@ export const fetchDashboardCollections = async ({
         .select(
           "vendorId",
           "productId",
+          "productName",
           "plan.planId",
           "plan.planName",
           "plan.price",
@@ -1196,6 +1198,7 @@ export const getDashboardOverview = async (): Promise<DashboardOverview> => {
         paymentStatus: normalizeText(subscription.payment?.status).toLowerCase() || "unpaid",
         productName:
           normalizeText(relatedInvoice?.product?.name) ||
+          normalizeText(subscription.productName) ||
           `Product ${normalizeText(subscription.productId).slice(0, 8) || "N/A"}`,
         createdAt: toIsoString(getSubscriptionActivationDate(subscription)),
       };

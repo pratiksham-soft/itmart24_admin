@@ -1,4 +1,5 @@
 import admin from "firebase-admin";
+import { isProductSubmissionReadyForReview } from "./productSubmission.service";
 import type { Response } from "express";
 import { firestore } from "../config/firebase";
 import { getAnalyticsPool } from "./analyticsPostgres.service";
@@ -1000,7 +1001,7 @@ const syncProductNotifications = async () => {
     const lifecycleStatus = readString(
       data.lifecycleStatus ?? data.status
     ).toLowerCase();
-    if (lifecycleStatus !== "pending") {
+    if (lifecycleStatus !== "pending" || !isProductSubmissionReadyForReview(data)) {
       latestCursor = toIsoString(data.updatedAt) ?? latestCursor;
       continue;
     }

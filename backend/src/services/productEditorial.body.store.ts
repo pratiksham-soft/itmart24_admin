@@ -214,6 +214,16 @@ const completionValid = (guard: CoordinationRecord, completion: CoordinationReco
         ? completion.resultingOwnershipRevision === null
         : Number.isSafeInteger(completion.resultingOwnershipRevision) && completion.resultingOwnershipRevision > 0);
   }
+  if (completion.kind === "independentReadback") {
+    return guard.mode === "publish" && guard.lifecycle?.state === "completed"
+      && guard.lifecycle.requestKind === "publication"
+      && completion.dispatchId === guard.lifecycle.dispatchId && nonEmptyString(completion.dispatchId)
+      && validTimestamp(guard.lifecycle.dispatchEnteredAt) && validTimestamp(completion.readAt)
+      && Date.parse(completion.readAt) >= Date.parse(guard.lifecycle.dispatchEnteredAt)
+      && completion.target === guard.shopifyProductId && positiveInteger(completion.target)
+      && completion.bodyHash === guard.bodyHash
+      && typeof completion.protectedHash === "string" && /^[a-f0-9]{64}$/.test(completion.protectedHash);
+  }
   return false;
 };
 const canonicalCompletion = (record: CoordinationRecord) => JSON.stringify(Object.fromEntries(Object.keys(record).sort().map(k => [k,record[k]])));
@@ -318,7 +328,15 @@ const retainedContext = async (tx: FirebaseFirestore.Transaction, id: string, ho
       || attempt.attemptId !== guard.publicationAttemptId || attempt.productId !== id
       || attempt.shopifyProductId !== target || attempt.revision !== guard.expectedRevision
       || attempt.bodyHash !== guard.bodyHash) badContext();
-  } else if (guard.mode === "publish") badContext();
+  } else if (guard.mode === "publish") {
+    if (!completionValid(guard, completion, id) || completion.kind !== "independentReadback"
+      || decision.ownership?.ownershipState !== "publicationConfirmed"
+      || decision.ownership.publicationAttemptId !== guard.publicationAttemptId) badContext();
+    const completed = (await tx.get(BODY_ATTEMPT(id, guard.publicationAttemptId))).data();
+    if (!completed || completed.state !== "succeeded" || completed.operationId !== operationId
+      || completed.bodyHash !== guard.bodyHash || completed.revision !== guard.expectedRevision
+      || completed.shopifyProductId !== target) badContext();
+  }
   return { root, guard, lease, decision, product };
 };
 
@@ -516,7 +534,10 @@ export const acquireBodyCoordination = async (input: {
       };
       tx.set(_BODY_LEASES_GLOBAL().doc(lease.leaseId), { ...lease }, { merge: true });
       tx.set(BODY_LEASE(productId), lease, { merge: true });
-      tx.set(BODY_ROOT(productId), { productId, schemaVersion: 1, bodyWriteGuard: guard, updatedAt: NOW() }, { merge: true });
+      // Replace the operation's map, preserving the transaction-read root. A
+      // recursive merge would retain a previous operation's creation intent,
+      // completion or dispatch fields and invalidate this acquisition's context.
+      tx.set(BODY_ROOT(productId), { ...root, productId, schemaVersion: 1, bodyWriteGuard: guard, updatedAt: NOW() });
       tx.set(BODY_ROOT(productId).collection("bodyHistory").doc("coord-"+operationId), {
         protocol:COORDINATION_PROTOCOL,action:"bodyCoordinationAcquired",
         details:{...contextValue(guard),contextHash:contextDigest(guard)},timestamp:acquiredAt,
@@ -541,7 +562,7 @@ export const acquireBodyCoordination = async (input: {
       ...(retainedGuard?.productFingerprint ? { productFingerprint: retainedGuard.productFingerprint } : {}),
       ...(retainedGuard?.creationIntent ? { creationIntent: retainedGuard.creationIntent } : {}),
     };
-    tx.set(BODY_ROOT(productId), { productId, schemaVersion: 1, bodyWriteGuard: retryGuard, updatedAt: NOW() }, { merge: true });
+    tx.set(BODY_ROOT(productId), { ...root, productId, schemaVersion: 1, bodyWriteGuard: retryGuard, updatedAt: NOW() });
     return { operationId, lease: effectiveLease, guard: retryGuard, ownershipDecision, authoritativeProduct: productData };
   });
 };
@@ -695,8 +716,8 @@ export const recordBodyAuxiliaryFailure = async (id: any, holder: any, operation
   });
 };
 
-/* Publication readback remains deferred. This interface only enters durable
-   uncertainty protection; it exposes no successful-completion transition. */
+/* Dispatch entry alone never confirms publication. Independent provider
+   readback and its fenced atomic completion are required below. */
 export const enterBodyPublication = async (id: string, holder: string, operationId: string) => enterDispatch(id, holder, operationId, true);
 export const failBodyDispatch = async (id: string, holder: string, operationId: string, state: "failed" | "uncertain", reason: string) => {
   if (!["failed", "uncertain"].includes(state)) badContext();
@@ -765,7 +786,7 @@ export const resolveBodyWriteGuard = async (id: string, holder: string, operatio
     try { ctx = await retainedContext(tx, id, holder, operationId, ["completed"]); } catch { return false; }
     const { root, guard } = ctx, completion = guard.lifecycle.completion;
     if (guard.active !== true || !completionValid(guard, completion, id)) return false;
-    /* No supported publication completion exists before independent readback. */
+    /* Publication cleanup is atomic with private independent-readback completion. */
     if (guard.mode === "publish") return false;
     tx.set(BODY_ROOT(id), { ...root, bodyWriteGuard: { ...guard, active: false, resolvedAt: NOW(),
       resolvedBy: "operation:"+operationId, resolutionEvidence: completion }, updatedAt: NOW() }, { merge: true });
@@ -847,7 +868,124 @@ export const finishBodyAttempt = async (
   owner: string,
   remote: Record<string, unknown> | null,
 ): Promise<void> => {
-  fail("Publication completion is unavailable until genuine independent readback is implemented.", 409);
+  fail("Caller-supplied publication completion is retired; use independent provider readback.", 409);
+};
+
+/* IV-08: provider observations are obtained here, never accepted from a route,
+   mutation callback, request payload or caller-supplied completion claim. */
+const stablePublicationValue = (value: any): any => Array.isArray(value)
+  ? value.map(stablePublicationValue)
+  : objectRecord(value) ? Object.fromEntries(Object.keys(value).sort().map(k => [k, stablePublicationValue(value[k])])) : value;
+const publicationProtectedHash = (product: CoordinationRecord) => {
+  const { body_html: _body, updated_at: _updated, ...protectedFields } = product;
+  return hashObject(stablePublicationValue(protectedFields));
+};
+const readPublicationProduct = async (target: number, handle: string) => {
+  const { shopifyRest } = require("./shopifyHttp") as typeof import("./shopifyHttp");
+  const response = await shopifyRest.get(`/products/${target}.json`, { timeout: 15000, maxRedirects: 0 });
+  const product = response.data?.product;
+  if (response.status !== 200 || applicationErrors(response.data) || !objectRecord(product)
+    || product.id !== target || product.handle !== handle || typeof product.body_html !== "string"
+    || (product.admin_graphql_api_id != null && product.admin_graphql_api_id !== `gid://shopify/Product/${target}`)) {
+    fail("Independent Shopify product retrieval did not establish the exact publication target.", 502);
+  }
+  return { product, readAt: NOW(), protectedHash: publicationProtectedHash(product) };
+};
+
+export const captureBodyPublicationBaseline = async (id: string, attemptId: string, owner: string, context: PublicationContext) => {
+  const initial = await firestore.runTransaction(tx => publicationClaimContext(tx, id, attemptId, context, ["acquired"], owner));
+  const snapshot = await readPublicationProduct(initial.attempt.shopifyProductId, initial.decision.ownership!.handle);
+  await firestore.runTransaction(async tx => {
+    const current = await publicationClaimContext(tx, id, attemptId, context, ["acquired"], owner);
+    if (current.attempt.baseline != null) fail("Publication baseline is already captured; reconcile the existing attempt.", 409);
+    tx.update(BODY_ATTEMPT(id, attemptId), { baseline: {
+      productId: current.attempt.shopifyProductId, handle: snapshot.product.handle,
+      bodyHtml: snapshot.product.body_html, protectedHash: snapshot.protectedHash, readAt: snapshot.readAt,
+    }, updatedAt: NOW() });
+  });
+};
+
+export const verifyBodyPublication = async (id: string, attemptId: string, owner: string, context: PublicationContext): Promise<BodyOwnership> => {
+  const initial = await firestore.runTransaction(tx => publicationClaimContext(tx, id, attemptId, context, ["dispatching"], owner));
+  if (!objectRecord(initial.attempt.baseline) || !nonEmptyString(initial.guard.lifecycle.dispatchId)) badContext();
+  const snapshot = await readPublicationProduct(initial.attempt.shopifyProductId, initial.decision.ownership!.handle);
+  if (snapshot.product.body_html !== initial.attempt.serializedPayload
+    || bodyHashContent(snapshot.product.body_html) !== initial.attempt.bodyHash
+    || snapshot.protectedHash !== initial.attempt.baseline.protectedHash) {
+    fail("Independent readback differs from the approved body or protected baseline. No automatic rewrite or rollback was attempted.", 409);
+  }
+  return firestore.runTransaction(async tx => {
+    const current = await publicationClaimContext(tx, id, attemptId, context, ["dispatching"], owner);
+    if (current.guard.lifecycle.dispatchId !== initial.guard.lifecycle.dispatchId
+      || hashObject(current.attempt.baseline) !== hashObject(initial.attempt.baseline)
+      || current.attempt.serializedPayload !== snapshot.product.body_html
+      || current.guard.productFingerprint !== hashObject(current.product)) badContext();
+    const { root, guard, lease } = current;
+    const completion = { protocol: COORDINATION_PROTOCOL, kind: "independentReadback", productId: id,
+      holder: context.holder, operationId: context.operationId, leaseId: context.leaseId, mode: "publish",
+      contextHash: contextDigest(guard), dispatchId: guard.lifecycle.dispatchId, target: guard.shopifyProductId,
+      bodyHash: current.attempt.bodyHash, protectedHash: snapshot.protectedHash, readAt: snapshot.readAt, completedAt: NOW() };
+    const next: BodyOwnership = clean({ ...current.decision.ownership!, ownershipState: "publicationConfirmed",
+      publicationStatus: "confirmed", publicationAttemptId: attemptId, updatedAt: NOW(),
+      lastShopifyReadback: { verification: "independentShopifyRead", ...completion },
+      rollbackReference: { publicationAttemptId: attemptId, bodyHtml: current.attempt.baseline.bodyHtml, capturedAt: current.attempt.baseline.readAt } });
+    tx.set(BODY_APPROVED(id), next);
+    tx.update(BODY_ATTEMPT(id, attemptId), { state: "succeeded", error: null, leaseOwner: null, leaseExpiresAt: null, updatedAt: NOW() });
+    tx.set(BODY_ROOT(id), { ...root, activeBodyPublication: null, updatedAt: NOW(), bodyWriteGuard: { ...guard,
+      active: false, resolvedAt: NOW(), resolvedBy: "operation:" + context.operationId, resolutionEvidence: completion,
+      lifecycle: { ...guard.lifecycle, state: "completed", completion, updatedAt: NOW() } } });
+    tx.set(BODY_LEASE(id), { ...lease, expiresAt: new Date(0).toISOString() });
+    tx.set(_BODY_LEASES_GLOBAL().doc(context.leaseId), { expiresAt: new Date(0).toISOString() }, { merge: true });
+    historyTx(tx, id, "bodyPublicationIndependentlyVerified", current.attempt.actorId, { attemptId, operationId: context.operationId });
+    return next;
+  });
+};
+
+/* Recovery is readback-only: never replay the write after a timeout, crash,
+   ambiguous commit, expired claim or uncertain provider response. */
+export const reconcileBodyPublication = async (id: string, attemptId: string, actorId: number): Promise<BodyOwnership> => {
+  const owner = randomUUID();
+  const context = await firestore.runTransaction(async tx => {
+    const rootSnap = await tx.get(BODY_ROOT(id)), raw = rootSnap.data()?.bodyWriteGuard;
+    if (!objectRecord(raw) || !raw.active || raw.mode !== "publish" || raw.publicationAttemptId !== attemptId) badContext();
+    const retained = await retainedContext(tx, id, raw.holder, raw.operationId, ["dispatching", "uncertain"]);
+    const attempt = (await tx.get(BODY_ATTEMPT(id, attemptId))).data();
+    if (!attempt || !["pending", "uncertain"].includes(attempt.state) || attempt.actorId !== actorId
+      || attempt.operationId !== raw.operationId || attempt.revision !== raw.expectedRevision
+      || attempt.bodyHash !== raw.bodyHash || attempt.serializedPayload !== retained.decision.ownership?.bodyHtml
+      || !objectRecord(attempt.baseline) || !nonEmptyString(raw.lifecycle.dispatchId)
+      || !(attempt.leaseOwner == null && attempt.leaseExpiresAt == null
+        || nonEmptyString(attempt.leaseOwner) && validTimestamp(attempt.leaseExpiresAt) && Date.parse(attempt.leaseExpiresAt) <= Date.now())) badContext();
+    tx.update(BODY_ATTEMPT(id, attemptId), { state: "pending", leaseOwner: owner, leaseExpiresAt: new Date(Date.now() + 90000).toISOString(), updatedAt: NOW() });
+    tx.set(BODY_LEASE(id), { ...retained.lease, expiresAt: new Date(Date.now() + 300000).toISOString(), renewedAt: NOW() });
+    tx.set(BODY_ROOT(id), { ...retained.root, bodyWriteGuard: { ...raw, lifecycle: { ...raw.lifecycle, state: "dispatching", completion: null, updatedAt: NOW() } } });
+    return { holder: raw.holder, operationId: raw.operationId, leaseId: raw.leaseId } as PublicationContext;
+  });
+  try { return await verifyBodyPublication(id, attemptId, owner, context); }
+  catch (error) {
+    try { await markBodyOwnershipUncertain(id, attemptId, "Independent reconciliation could not confirm the publication.", { ...context, claimOwner: owner }); } catch {}
+    throw error;
+  }
+};
+
+export const getConfirmedBodyPublication = async (id: string, attemptId: string, actorId: number): Promise<BodyOwnership> => {
+  return firestore.runTransaction(async tx => {
+    const [rootSnap, approvedSnap, attemptSnap, productSnap] = await Promise.all([
+      tx.get(BODY_ROOT(id)), tx.get(BODY_APPROVED(id)), tx.get(BODY_ATTEMPT(id, attemptId)),
+      tx.get(firestore.collection("products").doc(id)),
+    ]);
+    const root = rootSnap.data(), attempt = attemptSnap.data(), guard = root?.bodyWriteGuard;
+    const current = approvedSnap.data();
+    const decision = decideBodyOwnership(current, { adminDocumentId: id, shopifyProductId: productNumericShopifyId(productSnap.data() as Record<string, any>) ?? undefined });
+    if (!root || root.activeBodyPublication || !attempt || attempt.state !== "succeeded" || attempt.actorId !== actorId
+      || !validGuardResolutionRecord(guard, id) || guard.lifecycle.completion.kind !== "independentReadback"
+      || guard.publicationAttemptId !== attemptId || guard.operationId !== attempt.operationId
+      || !decision.metadataValid || current?.ownershipState !== "publicationConfirmed" || current.publicationAttemptId !== attemptId
+      || current.bodyHash !== attempt.bodyHash || current.bodyRevision !== attempt.revision
+      || guard.bodyHash !== attempt.bodyHash || guard.expectedRevision !== attempt.revision
+      || current.shopifyProductId !== attempt.shopifyProductId) badContext();
+    return validateBodyOwnership(current);
+  });
 };
 
 export const markBodyAttempt = async (id:string,attemptId:string,owner:string,state:"uncertain"|"conflict",error:string,context?:PublicationContext): Promise<void> => {

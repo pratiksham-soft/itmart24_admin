@@ -31,6 +31,7 @@ import {
   enterBodyPublication,
   failBodyDispatch,
   completeBodyNoDispatch, recordBodyAuxiliaryFailure, renewBodyPublicationContext,
+  captureBodyPublicationBaseline, verifyBodyPublication, reconcileBodyPublication, getConfirmedBodyPublication,
   type BodyGuardResolutionEvidence,
 } from "./productEditorial.body.store";
 import { fail, hashContent, revision, safeId } from "./productEditorial.domain";
@@ -249,6 +250,7 @@ export const publishApprovedBody = async (
 ): Promise<BodyPublishResult> => {
   const ownership = await getBodyOwnership(adminDocumentId);
   if (!ownership || !bodyIsApprovedAndOwned(ownership)) fail("No active approved body ownership to publish.", 409);
+  if (!["approved", "publicationConfirmed", "publicationPending", "publicationUncertain"].includes(ownership.ownershipState)) fail("Current body ownership requires review before publication.", 409);
   if (ownership.bodyRevision !== body.expectedRevision) fail("Expected revision does not match the approved body revision.", 409);
   if (!ownership.bodyHtml || ownership.bodyHash !== bodyHashContent(ownership.bodyHtml)) fail("Approved body hash integrity check failed.", 409);
 
@@ -278,13 +280,20 @@ export const publishApprovedBody = async (
   };
 
   let existing = await getBodyAttempt(adminDocumentId, attemptId);
+  const resuming = !!existing;
   if (existing && existing.revision !== attempt.revision) fail("This idempotency key belongs to another body revision.", 409);
   if (!existing) {
     existing = await beginBodyAttempt(adminDocumentId, { ...ownership, revision: ownership.bodyRevision ?? 0, bodyHtml: ownership.bodyHtml ?? "", sourceFactsFingerprint: ownership.sourceFactsFingerprint ?? "", inputFingerprint: ownership.inputFingerprint ?? "", expectedRevision: ownership.bodyRevision ?? 0 } as unknown as BodyDraft, attempt);
   }
   if (existing.state === "conflict") fail("This body publication attempt conflicted with an external edit. Reload and review, then start a new publication.", 409);
-  if (existing.state === "uncertain") fail("A previous body publication attempt is unresolved. Reconcile it before retrying.", 409);
-  if (existing.state === "succeeded") fail("Previously recorded success has no supported independent readback provenance. Reconciliation is required.", 409);
+  if (existing.state === "uncertain" || resuming && existing.state === "pending") {
+    await reconcileBodyPublication(adminDocumentId, attemptId, actor.id);
+    return { revision: attempt.revision, bodyHash: attempt.bodyHash, publicationAttemptId: attemptId, state: "succeeded", message: "The original publication was independently reconciled without repeating its write." };
+  }
+  if (existing.state === "succeeded") {
+    await getConfirmedBodyPublication(adminDocumentId, attemptId, actor.id);
+    return { revision: attempt.revision, bodyHash: attempt.bodyHash, publicationAttemptId: attemptId, state: "succeeded", message: "This publication already has a verified independent-readback receipt. No write was repeated." };
+  }
 
   /* IV-03: atomic lease + guard acquisition under one operation identity.
      A conflicting live lease, unresolved persistent guard or unresolved
@@ -303,13 +312,22 @@ export const publishApprovedBody = async (
     if (!claimed) fail("Publication execution claim could not be obtained.",409);
     claimOwner = claimed.owner;
     if (!await renewBodyPublicationContext(adminDocumentId,attempt.attemptId,claimOwner,context,BODY_LEASE_TTL_MS)) fail("Publication execution context expired.",409);
+    await captureBodyPublicationBaseline(adminDocumentId,attempt.attemptId,claimOwner,context);
     await enterBodyPublication(adminDocumentId,holder,operationId);
-    await writeShopifyBody(shopifyProductId,ownership.bodyHtml,ownership.bodyHash);
-    // Callback results remain advisory. No independent readback exists.
-    await markBodyOwnershipUncertain(adminDocumentId,attempt.attemptId,"Independent publication readback is deferred.",{...context,claimOwner});
-    keepUnresolvedLease = true;
-    return {revision:attempt.revision,bodyHash:attempt.bodyHash,publicationAttemptId:attempt.attemptId,state:"uncertain",
-      message:"Publication remains guarded pending genuine independent readback and reconciliation."};
+    // Mutation echoes and callback claims never confirm publication. Even an
+    // uncertain write is reconciled by a separate provider read before retry.
+    let writeError: unknown;
+    try { await writeShopifyBody(shopifyProductId,ownership.bodyHtml,ownership.bodyHash); } catch (error) { writeError = error; }
+    try { await verifyBodyPublication(adminDocumentId,attempt.attemptId,claimOwner,context); }
+    catch (error) {
+      if (writeError) throw writeError;
+      try { await markBodyOwnershipUncertain(adminDocumentId,attempt.attemptId,"Independent publication readback could not confirm the approved body and protected baseline.",{...context,claimOwner}); } catch {}
+      keepUnresolvedLease = true;
+      return {revision:attempt.revision,bodyHash:attempt.bodyHash,publicationAttemptId:attempt.attemptId,state:"uncertain",
+        message:"Publication remains guarded; retry the same publication to perform readback-only reconciliation."};
+    }
+    return {revision:attempt.revision,bodyHash:attempt.bodyHash,publicationAttemptId:attempt.attemptId,state:"succeeded",
+      message:"Approved body independently read back with protected fields unchanged."};
   } catch (error: any) {
     if (claimOwner) {
       try { await markBodyOwnershipUncertain(adminDocumentId,attempt.attemptId,"Publication outcome could not be established.",{...context,claimOwner}); } catch {}

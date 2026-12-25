@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getPushStatus = exports.getPushPublicKey = exports.startNotificationsSyncLoop = exports.emitNotificationUpdate = exports.registerNotificationStream = exports.archiveNotification = exports.markAllNotificationsAsRead = exports.markNotificationAsRead = exports.getUnreadNotificationCount = exports.listNotifications = exports.disablePushSubscriptionForEndpoint = exports.upsertPushSubscription = exports.listPushSubscriptionsForAdmin = exports.listNotificationPreferences = exports.updateNotificationPreferences = void 0;
 exports.syncNotifications = syncNotifications;
 const firebase_admin_1 = __importDefault(require("firebase-admin"));
+const productSubmission_service_1 = require("./productSubmission.service");
 const firebase_1 = require("../config/firebase");
 const analyticsPostgres_service_1 = require("./analyticsPostgres.service");
 const userPortalUsers_service_1 = require("./userPortalUsers.service");
@@ -680,7 +681,7 @@ const syncProductNotifications = async () => {
     for (const doc of snapshot.docs) {
         const data = doc.data();
         const lifecycleStatus = readString(data.lifecycleStatus ?? data.status).toLowerCase();
-        if (lifecycleStatus !== "pending") {
+        if (lifecycleStatus !== "pending" || !(0, productSubmission_service_1.isProductSubmissionReadyForReview)(data)) {
             latestCursor = toIsoString(data.updatedAt) ?? latestCursor;
             continue;
         }

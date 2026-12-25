@@ -26,7 +26,7 @@ const input = (op = "op-a", holder = "holder", extra = {}) => ({
 
 function admin(db, transport = {}) {
   const store = load("services/productEditorial.body.store.ts", {
-    "./shopifyHttp": { shopifyRest: transport },
+    "./shopifyHttp": { shopifyRest: { get: async () => ({ status: 200, data: { product: { id: 111, handle: "p1", body_html: "<p>Unchanged remote vendor body</p>" } } }), ...transport } },
     "../config/firebaseAdmin": { firestore: db }, "./productEditorial.body.domain": domain, "./productEditorial.domain": core,
   });
   const service = load("services/productEditorial.body.service.ts", {

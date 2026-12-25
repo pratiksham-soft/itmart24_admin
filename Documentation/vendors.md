@@ -12,6 +12,8 @@ It helps you find, open, edit, and delete vendor data.
 ## What You Can Do Here
 
 - search vendors
+- filter by date, country, business type, onboarding status, agreement, and tax registration
+- export matching vendors to CSV
 - open vendor details
 - edit vendor data
 - delete vendor
@@ -21,6 +23,16 @@ It helps you find, open, edit, and delete vendor data.
 1. Use the search box.
 2. Type business name, contact name, email, phone, country, type, or ID.
 3. Read the filtered list.
+
+## How To Filter And Export Vendors
+
+1. Choose Created date or Updated date, then an optional From date and To date. Both dates include the full day in IST.
+2. Choose country, business type, onboarding status, agreement, or tax registration. Dropdown options reflect the full vendor list; `Not recorded` finds missing values.
+3. Combine these filters with the search box. The matching count and pagination update together.
+4. Click `Export CSV` to download all matching vendors across every page, including the current search. The file includes vendor IDs, business and contact details, registration, agreement, and timestamps labelled in UTC.
+5. Use `Reset filters` to clear the filter selections. Clear the search separately using its `Clear` button.
+
+CSV export is disabled when no vendors match, the date range is reversed, or vendor data could not be loaded.
 
 ## How To Open Vendor Details
 

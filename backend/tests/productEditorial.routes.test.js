@@ -4,14 +4,20 @@ const domain = require("../src/services/productEditorial.domain.ts");
 const { load, memoryFirestore } = require("./helpers/editorialHarness");
 function setup() {
   const handlers = new Map();
-  const router = { use() {}, get(path, fn) { handlers.set(`GET ${path}`, fn); }, patch(path, fn) { handlers.set(`PATCH ${path}`, fn); }, post(path, fn) { handlers.set(`POST ${path}`, fn); } };
+  const router = { use() {}, get(path, ...fns) { handlers.set(`GET ${path}`, fns); }, patch(path, ...fns) { handlers.set(`PATCH ${path}`, fns); }, post(path, ...fns) { handlers.set(`POST ${path}`, fns); } };
   const db = memoryFirestore({ "products/p": { vendor: { basic: { productName: "Product", description: "A meaningful and sufficiently long saved product description." } } } });
   const store = load("services/productEditorial.store.ts", { "../config/firebaseAdmin": { firestore: db }, "./productEditorial.domain": domain });
-  const routes = load("routes/productEditorial.routes.ts", { express: { Router: () => router }, "../config/firebaseAdmin": { firestore: db }, "../middleware/adminAuth.middleware": { requireAdminAuth() {} }, "../services/productEditorial.domain": domain, "../services/productEditorial.store": store, "../services/productEditorial.shopify": {}, "../services/productEditorial.publish": {}, "../services/productEditorialWorker.service": { workerAvailable: () => false } });
+  const routes = load("routes/productEditorial.routes.ts", { express: { Router: () => router }, "../config/firebaseAdmin": { firestore: db }, "../middleware/adminAuth.middleware": { requireAdminAuth: (req, res, next) => next() }, "../services/productEditorial.domain": domain, "../services/productEditorial.store": store, "../services/productEditorial.shopify": {}, "../services/productEditorial.publish": {}, "../services/productEditorialWorker.service": { workerAvailable: () => false } });
   async function call(method, path, role, body = {}) {
     const req = { params: { id: "p" }, query: {}, body, ...(role ? { adminUser: { id: 7, name: "Admin", role } } : {}) };
     const res = { statusCode: 200, status(code) { this.statusCode = code; return this; }, json(value) { this.body = value; return this; } };
-    await handlers.get(`${method} ${path}`)(req, res); return res;
+    // Exercise the real mounted chain (auth middleware then the route handler),
+    // not just the first function registered on the path.
+    const chain = handlers.get(`${method} ${path}`) || [];
+    let index = 0;
+    const next = async (error) => { if (error) throw error; const fn = chain[index++]; if (fn) await fn(req, res, next); };
+    await next();
+    return res;
   }
   return { routes, call };
 }

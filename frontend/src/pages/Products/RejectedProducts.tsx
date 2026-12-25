@@ -11,6 +11,7 @@ import {
 } from "../../components/ui/table";
 import Badge from "../../components/ui/badge/Badge";
 import ProductSearchBar from "./ProductSearchBar";
+import ProductListFilters, { ProductOriginDetails } from "./ProductListFilters";
 import ProductDetailsModal from "./ProductDetailsModal";
 import { usePaginatedStatusProducts } from "./usePaginatedStatusProducts";
 import { API_BASE_URL } from "../../config/api";
@@ -32,6 +33,7 @@ const RejectedProducts = () => {
     error,
     searchQuery,
     setSearchQuery,
+    filters, setFilters, exporting, exportError, exportCsv,
     page,
     totalCount,
     totalPages,
@@ -146,6 +148,8 @@ const RejectedProducts = () => {
           )}
         </div>
 
+        <ProductListFilters id="rejected-products" filters={filters} onChange={setFilters} exporting={exporting} exportError={exportError} onExport={() => void exportCsv()} />
+
         {isRefreshing && (
           <p className="text-sm text-gray-500">
             Loading page {page} of rejected products...
@@ -212,6 +216,7 @@ const RejectedProducts = () => {
                         <span className="font-medium text-gray-800 text-theme-sm dark:text-white/90">
                           {product.basic.productName}
                         </span>
+                        <ProductOriginDetails product={product} />
                         <span className="block text-theme-xs text-gray-500 dark:text-gray-400">
                           {product.vendor?.basic?.subCategoryName ?? "-"}
                         </span>

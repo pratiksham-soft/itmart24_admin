@@ -101,7 +101,7 @@ test("source retrieval blocks local, private, encoded loopback and mapped addres
   assert.equal(research.isPublicAddress("8.8.8.8"), true);
 });
 test("AI rejects fabricated source IDs instead of accepting unsupported points", () => {
-  const ai = load("services/productProsConsAi.service.ts", { "./aiProvider.service": {}, "./productEditorial.domain": domain });
+  const ai = load("services/productProsConsAi.service.ts", { "./aiProvider.service": {}, "./productEditorial.domain": domain, axios: {} });
   assert.throws(() => ai.validateGeneratedPoints([{ text: "A fact", sourceIds: ["fake"], excerpt: "fact" }], "pro", new Set(["real"])), /unknown evidence/);
 });
 test("generation can use its dedicated model with the existing Groq provider", async () => {

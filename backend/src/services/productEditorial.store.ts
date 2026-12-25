@@ -43,7 +43,8 @@ export async function saveEditorialDraft(id: string, draft: Draft, expectedRevis
       next.pros = next.pros.map(reset); next.cons = next.cons.map(reset);
     }
     tx.set(sub(id, "draft"), next);
-    tx.set(rootRef(id), { productId: id, schemaVersion: 2, updatedAt: now() }, { merge: true });
+    // Shared roots owned by the body workflow retain its version/guard contract.
+    tx.set(rootRef(id), { productId: id, schemaVersion: root.data()?.schemaVersion === 1 ? 1 : 2, updatedAt: now() }, { merge: true });
     history(tx, id, "saved", actorId, { revision: next.revision }); return next;
   });
 }
@@ -57,7 +58,7 @@ export async function acceptEditorialGenerationProposal(id: string, proposalId: 
     if (root.data()?.activePublication) fail("Finish the current publication first.", 409);
     const next: Draft = clean({ revision: expectedRevision + 1, pros: proposal.pros, cons: proposal.cons, evidence: proposal.evidence, unresolvedQuestions: proposal.unresolvedQuestions, inputFingerprint: proposal.inputFingerprint, updatedAt: now() });
     tx.set(sub(id, "draft"), next); tx.update(ref, { accepted: true, acceptedBy: actorId });
-    tx.set(rootRef(id), { productId: id, schemaVersion: 2, updatedAt: now() }, { merge: true });
+    tx.set(rootRef(id), { productId: id, schemaVersion: root.data()?.schemaVersion === 1 ? 1 : 2, updatedAt: now() }, { merge: true });
     history(tx, id, "proposal_accepted", actorId, { proposalId, revision: next.revision }); return next;
   });
 }
@@ -86,7 +87,7 @@ export async function enqueueGeneration(id: string, product: Record<string, any>
     if (root.data()?.lastGenerationAt && Date.now() - Date.parse(root.data()!.lastGenerationAt) < 60000) fail("Please wait a minute before preparing another proposal.", 429);
     const job: Job = clean({ jobId, productId: id, inputFingerprint: fp, baseRevision: draft?.revision || 0, inputSnapshot: { facts: productFacts(product) }, environment: environment(), status: "queued", attemptCount: 0, maxAttempts: 5, createdAt: now(), updatedAt: now() });
     tx.set(ref, job);
-    tx.set(rootRef(id), { productId: id, schemaVersion: 2, latestJobId: jobId, lastGenerationAt: now(), ...(automatic ? { automaticQueued: true } : {}), updatedAt: now() }, { merge: true });
+    tx.set(rootRef(id), { productId: id, schemaVersion: root.data()?.schemaVersion === 1 ? 1 : 2, latestJobId: jobId, lastGenerationAt: now(), ...(automatic ? { automaticQueued: true } : {}), updatedAt: now() }, { merge: true });
     return job;
   });
 }

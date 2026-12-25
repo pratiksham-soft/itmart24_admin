@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import productsRoutes from "./routes/products.routes";
+import productActivityRoutes from "./routes/productActivity.routes";
+import productListExportRoutes from "./routes/productListExport.routes";
 import productProsConsRoutes from "./routes/productProsCons.routes";
 import productSeoEditorialRoutes from "./routes/productSeoEditorial.routes";
 import productEditorialBodyRoutes from "./routes/productEditorial.body.routes";
@@ -34,7 +36,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+app.use("/api/products", productListExportRoutes);
 app.use("/api/products", productsRoutes);
+app.use("/api/products", productActivityRoutes);
 app.use("/api/products", productProsConsRoutes);
 app.use("/api/products", productSeoEditorialRoutes);
 app.use("/api/products", productEditorialBodyRoutes);

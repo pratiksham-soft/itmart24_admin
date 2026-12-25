@@ -61,6 +61,7 @@ async function fixture(product = pendingProduct(), options = {}) {
   for (const name of ["shopifyProductImport", "productsSyncLogs.service", "productsSyncProgress.service", "firestoreExport.service", "productDeletion.service"])
     mocks["../services/" + name] = unused;
   mocks["../utils/urlValidation"] = unused;
+  mocks["../services/productSubmission.service"] = require("../src/services/productSubmission.service");
   const router = load("routes/products.routes.ts", mocks).default;
   const request = (status = "active", extra = {}) => new Promise((resolve, reject) => {
     const req = { method: "POST", url: "/p1/status", headers: {}, socket: {}, connection: {}, body: { lifecycleStatus: status, ...extra } };

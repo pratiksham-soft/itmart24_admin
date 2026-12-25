@@ -440,7 +440,7 @@ const fetchDashboardCollections = async ({ forceRefresh = false, } = {}) => {
                 .get(),
             firebase_1.firestore
                 .collection("subscriptions")
-                .select("vendorId", "productId", "plan.planId", "plan.planName", "plan.price", "payment.status", "payment.amount", "status", "startDate", "endDate", "createdAt", "updatedAt")
+                .select("vendorId", "productId", "productName", "plan.planId", "plan.planName", "plan.price", "payment.status", "payment.amount", "status", "startDate", "endDate", "createdAt", "updatedAt")
                 .get(),
             firebase_1.firestore
                 .collection("invoices")
@@ -714,6 +714,7 @@ const getDashboardOverview = async () => {
             status: getSubscriptionLifecycle(subscription, now),
             paymentStatus: normalizeText(subscription.payment?.status).toLowerCase() || "unpaid",
             productName: normalizeText(relatedInvoice?.product?.name) ||
+                normalizeText(subscription.productName) ||
                 `Product ${normalizeText(subscription.productId).slice(0, 8) || "N/A"}`,
             createdAt: (0, exports.toIsoString)(getSubscriptionActivationDate(subscription)),
         };

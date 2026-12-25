@@ -24,6 +24,7 @@ const APPROVED_BODY_HASH = bodyDomain.bodyHashContent(APPROVED_BODY_HTML);
 
 function bodyStore(db) {
   return load("services/productEditorial.body.store.ts", {
+    "./shopifyHttp": { shopifyRest: { get: async () => ({ status: 200, data: { product: { id: 9345707245807, handle: "ovhcloud-rise-1", body_html: "<p>Unchanged remote vendor body</p>" } } }) } },
     "../config/firebaseAdmin": { firestore: db },
     "./productEditorial.body.domain": bodyDomain,
     "./productEditorial.domain": require("../src/services/productEditorial.domain.ts"),

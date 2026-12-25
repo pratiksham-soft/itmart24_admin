@@ -1,6 +1,6 @@
 # Master handoff - self-contained continuity
 
-Documentation version: 2.5.0 | Updated: 2026-12-13 | Last verified: local evidence inspection 2026-12-13 (historical provider observations retain their own dates); no fresh provider or production test.
+Documentation version: 2.5.0 | Updated: 2026-12-23 | Last verified: local evidence inspection 2026-12-13 (historical provider observations retain their own dates); no fresh provider or production test.
 
 Evidence: Current local source/configuration metadata and retained evidence, inspected without provider calls. Related phases: Phase 1 through Phase 3D.2 as identified below. Limitations: source/configuration presence is not a fresh connection or hosted-rendering test. This documentation grants no execution permission.
 
@@ -136,3 +136,16 @@ Business-track overlay (owner-approved 60% business / 40% engineering dual track
 - Owner then manually submitted one Google indexing request for Vantage MDM ("indexing requested / priority crawl queue"); actual indexing is pending with no guarantee and must not be resubmitted. It is a separately owner-authorized provider action, not an agent mutation.
 - Do not infer from 429 that Googlebot is blocked; a disabled price block is not absent price; 13 non-indexed targets are not 13 noindex products; source findings are not deployed behavior; a disproportionate vendor-listing effect was not demonstrated.
 - Next business priorities: monitor the single Vantage request without resubmission; prepare Odoo-powered CPQ next; continue live indexability verification with separately authorized submissions; continue FRANS, MirrorFly Chat API and Automotive Dealer Management Software preparation (ReWords AI sixth, provisional); investigate crawlable internal linking and category accuracy only when justified; obtain Vantage vendor clarification. Any correction, including VGP05-C1, stays verification-first, separately authorized and behind the existing release gates.
+
+### Latest vendor production state and VENDOR-CONVERSION-01 - 2026-12-23
+
+This supersedes the older vendor counts above; the historical pilot record is preserved.
+
+- Inventory: 32 vendor-listed products across 29 vendor IDs; 25 eligible products across 24 vendor profiles; five incomplete registrations and two unresolved iPad kiosk duplicates excluded where appropriate.
+- Production milestones completed: SEO-PUBLISH-01..04; VENDOR-SEO-01 preparation; ten vendor-product SEO publications (native SEO title/description plus five content metafields, exact readback); VENDOR-DISCOVERY-01 theme deployment (theme 167385727215, five files exact SHA-256 readback); vendor-profile product-reference publication (11 added, 12 preserved, 2 duplicates excluded, 25 product links verified in initial HTML, 24 vendor profiles HTTP 200).
+- Editorial gate: body descriptions, FAQs, contextual links and Pros & Cons for the ten products remain unpublished pending release of the publisher corrections, authenticated Admin approval and IV-08 independent readback.
+- Google indexing (differentiated): Odoo CPQ indexed (13 and 22 December indexed-state records - separate inspections, last crawl 15 November and 17 December); OpenMAIC indexed (owner GSC, 23 December, canonical selected); CSFaaS and VoiceTestLab live-tested with crawl/indexing allowed and canonical correct, but actual indexing not established; the remaining URLs are unknown to Google in the 22 December record. A live test is not indexing. The owner's unattributed valid-snippet screenshot is not assigned to a product. R1 correction: an earlier FRANS live-test claim was unsupported and removed from the FRANS outreach material.
+- Organic performance: no GSC page rows for the 28 URLs in the 90-day period ending 20 December 2026 (PT), so impressions, clicks, CTR and position are UNKNOWN, not zero. GA4 latest90 has no vendor landing rows except an explicit zero for MirrorFly.
+- VENDOR-CONVERSION-01 prepared 11 individualized assessments and 11 personalized vendor emails (ten published products plus OpenMAIC, deduplicated by vendor ID) plus an offline tracker. No email was sent and no payment or revenue is recorded. Subscription plan names and prices were not asserted because the catalogue is Firestore-dynamic and no authoritative export was available; vendors are directed to https://vendor.itmart24.com.
+- No verified affiliate, referral-commission, sponsored-listing or organic-advertising arrangement was found; none was invented.
+- Temporary three-day routing decision: OpenCode is the primary working agent while Codex credits are limited (~30% remaining). This is operational only and does not modify the approved risk-based hybrid model, independent verification requirements or any gate.

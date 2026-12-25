@@ -1,6 +1,6 @@
 # ITMart24 Enterprise Growth Strategy
 
-**Documentation version:** 1.1.0 | **Updated:** 2026-12-13 | **Status:** Owner-approved strategic direction; planning targets, not forecasts or achieved results.
+**Documentation version:** 1.2.0 | **Updated:** 2026-12-22 | **Status:** Owner-approved strategic direction; planning targets, not forecasts or achieved results.
 
 **Evidence:** Owner-confirmed marketplace facts and approved strategic direction, recorded from owner input and independent source inspection. Distinguishes owner-reported facts from independently source-verified functionality. This document grants no execution permission; no production changes, deployments, or publications are authorized by it.
 
@@ -49,6 +49,19 @@ These are verified planning facts from the vendor growth pilot (VGP-01..VGP-05),
 - One suspected duplicate pair (two iPad kiosk records) is preserved separately; no merge.
 
 The owner approved a **60% business growth / 40% engineering dual track** on 2026-12-13, superseding the engineering-first priority only. Work remains one focused assignment at a time, with all safety, security, verification and release gates unchanged.
+
+### 2A.1 Updated vendor-listing baseline (20 December 2026, VGP-06)
+
+The owner confirmed on 20 December 2026 that all 14 additional vendors in the 20 December CSV export are genuine external vendors. Reconciled against the preserved VGP-02 baseline:
+
+- Updated baseline: **28 active vendor-listed product records across 25 vendor IDs**; the original 13 December baseline of 14 records across 11 vendors is preserved, with all 14 original identities unchanged.
+- Additional: **14 product records across 14 additional vendor IDs**.
+- Category distribution: overall AI Tools 17 / Software 10 / Digital Services 1 (original baseline 5 / 8 / 1; additional 12 / 2 / 0).
+- Registration completeness (observed export only): explicit Registration status for 5 records (2 completed, 2 incomplete, 1 failed); 23 blank. Missing Thumbnail URL: 1 (FigCAD).
+- Subscription linkage (observed export only): 22 linked/active, 6 unlinked; 5 linked records use `repair_free_`-prefixed IDs; all payment fields are blank and all linked listing-plan prices are 0.
+- Suspected duplicate listings: the existing two-record iPad kiosk pair remains the only suspected pair; 0 new pairs. FigCAD vs DrawCAD was reviewed but is not classified as a duplicate on export evidence.
+- This is observed export data only, not independently verified defects. It does not establish total registered vendors, total active catalog listings, traffic or revenue growth, and it does not supersede the 13 December baseline, pending recommendations or any release gate.
+- Evidence: `D:\IT MART24\System_Programs\itmart24_seo_audit\vendor-growth-pilot\vgp-06`.
 
 ## 3. Approved AI Product Research & Editorial Engine direction
 
@@ -235,3 +248,46 @@ Read-only pilot VGP-01..VGP-05 completed. No application/source change, producti
 **Mandatory qualifications:** a disabled price block does not mean price is absent; 429 `local_rate_limited` does not establish the restriction origin and is not a Googlebot block; an automated-client restriction is not a Googlebot finding; a disproportionate vendor-listing effect was not demonstrated; 13 non-indexed targets are not 13 noindex products; source findings are not verified deployed behavior.
 
 **Next business priorities:** monitor the single Vantage request without resubmission; prepare Odoo-powered CPQ next; continue live indexability verification with separately authorized submissions; continue FRANS, MirrorFly Chat API and Automotive Dealer Management Software editorial preparation (ReWords AI sixth, provisional); investigate crawlable internal linking and category accuracy only when justified; obtain Vantage vendor clarification without inventing facts. Any correction (including `VGP05-C1`) remains verification-first, separately authorized and inside the existing release gates.
+
+---
+
+## 16. Revised effort distribution and CAT-GROWTH-01 (approved 22 December 2026)
+
+**Documentation version:** 1.2.0 | **Updated:** 2026-12-22 | **Status:** Owner-approved strategic direction; planning targets, not forecasts.
+
+The owner approved on 22 December 2026 a revised distribution of overall effort. The existing **60% business growth / 40% engineering** allocation is unchanged; the revised distribution refines how effort is spent:
+
+- **30%** - Existing content, SEO and indexing improvements.
+- **20%** - Strategic category development.
+- **10%** - Vendor and consumer participation.
+- **40%** - Engineering and technical safety.
+
+Selected planning activities from **Phase 4H (Empty Collection Development)** are brought forward. Phase 4H is **not** marked implemented or complete. The LOCAL-QA-01 priority, Phase 4C dependencies, independent verification requirements, publication protections and production release gates are unchanged.
+
+**CAT-GROWTH-01 (executed 2026-12-22, planning only, not owner-accepted):** an offline, read-only category inventory and commercial growth opportunity assessment. It uses retained local evidence (GSC owner exports, June 2026 Shopify category counts, product-category report, taxonomy/Firestore exports, theme navigation, Phase 4A GSC page data, VGP-06 vendor inventory) and the two owner-supplied GSC Excel exports. It made **no provider request and no production change**, and created/updated no product or collection. Deliverables: `D:\IT MART24\System_Programs\itmart24_seo_audit\cat-growth-01`.
+
+Headline results: 1,261 final categories; 658 EMPTY, 123 VERY_THIN, 104 DEVELOPING, 136 ESTABLISHED, 233 STRONG, 3 MATURE, 4 UNKNOWN. Eight pilot categories are recommended and eight empty high-intent categories are flagged for demand verification before development. The 17 noindex collection URLs are reconciled; 16 had zero products in the June 2026 readback (consistent with the intentional empty-collection noindex policy, unverified for December) and one had 1 product. All figures carry evidence limitations and are not owner-accepted.
+
+**No authorization follows from this section** for category population, SEO modification, collection noindex removal, indexing requests or vendor outreach.
+
+
+## CAT-GROWTH-02 owner acceptance and CAT-GROWTH-03 authorization — 22 December 2026
+
+CAT-GROWTH-02 execution status remains **PARTIALLY COMPLETED — EVIDENCE LIMITATIONS**. Separate owner decision: **OWNER ACCEPTED WITH DOCUMENTED LIMITATIONS — 2026-12-22**. Historical evidence is unchanged; acceptance does not convert the investigation into a fully completed commercial verification.
+
+Current dated memberships/confirmed ACTIVE counts are AI Code Generator Software **20/20**, Billing and Invoicing **21/21**, Public Cloud Hosting **2/2**. All three recorded GSC inspections returned indexed with matching user/Google canonicals; these are indexed-state observations, not live Google tests. AI code latest90 (22 September–20 December 2026 PT) has 16 impressions, zero clicks, average position26.5. Latest/previous28 all pilots and Billing/Public Cloud latest90 returned no rows; missing data is unknown, not zero demand. Latest default-final property activity was20 December without an independent completeness certificate. GA4 storefront organic exact-landing reports returned no rows; engagement, referrals and revenue remain unestablished. GA4 Etc/GMT and GSC PT boundaries differ.
+
+CAT-GROWTH-01 reconciliation: **599 populated +658 empty +4 missing =1,261**; 70 empty provisional shortlist keyword matches are not independently verified high-intent opportunities; 62 historical GSC collection rows map to58 inventory categories (four system/promotional rows). Historical membership did not independently prove ACTIVE status. CAT-GROWTH-02 normalized scores remain low-confidence: AI45.71 at70% evidence coverage, Billing62.00 at50%, Cloud53.33 at60%; no scientifically validated ranking or revenue forecast.
+
+Owner selected **AI Code Generator Software** (`ai-code-generator-software`, internal category `j9z8iFMDRU2nOIOB842i`, Shopify491236327663) as the **first experimental category pilot under uncertainty**, not the strongest verified commercial opportunity. **CAT-GROWTH-03 is authorized and in progress**: Codex research of six existing listings (GitHub Copilot, Cursor, OpenAI Codex, Tabnine, Continue, Sourcegraph Cody), unpublished editorial/comparison/collection proposals, bounded verification and these four documentation updates. CAT-GROWTH-03 is not complete or owner-accepted at authorization. Evidence: `D:\IT MART24\System_Programs\itmart24_seo_audit\cat-growth-03`.
+
+No application implementation, Shopify/Firestore modification, synchronization, ownership activation, publication, indexing request, browser launch, production change or deployment is authorized. Preserve **LOCAL-QA-01 as next engineering priority**, Phase4C.3A-3 bounded local acceptance, IV-08 and every other editorial/containment/publication/production gate, **Phase4H PENDING/NOT IMPLEMENTED**, all existing backlog IDs/priorities, historical vendor/catalog baselines and **60% business /40% engineering** allocation. No TOOL_REGISTRY, architecture or working-instruction change is authorized. CAT-GROWTH-02 evidence: `D:\IT MART24\System_Programs\itmart24_seo_audit\cat-growth-02`.
+
+
+## CAT-GROWTH-03 research assessment — 22 December 2026
+
+Execution outcome: **PARTIALLY COMPLETED — EVIDENCE LIMITATIONS**. Delivered for ChatGPT and owner review; **CAT-GROWTH-03 is not owner-accepted**. This dated assessment follows the authorization entry above. Six existing identities were investigated: four draft research packets complete with limitations, Continue partial and Sourcegraph Cody blocked for current marketing. There are 37 verified official-document claims and four qualified provider-policy claims among 58 evidence rows; 24 unique official pages returned content (23 product-relevant). No hands-on testing is claimed. Current identity/plan/lifecycle exceptions remain explicit, including Cursor's provider-announced identity change, Continue hosted continuity, restricted Cody sources, unavailable Tabnine pricing and conflicting allowance/privacy wording.
+
+All content remains unpublished proposals. Research used six public search invocations (12 individual queries) and 35 conservatively counted official-source retrieval attempts out of 36. No Shopify, Firestore, GSC, GA4, storefront, paid/SerpApi, external generation, browser or application request/launch occurred. Application source, tests, configuration, dependencies and historical CAT-GROWTH-01/02 evidence were preserved within the recorded fingerprint/Git checks. Only the four authorized permanent documentation files were changed. Evidence and validation: `D:\IT MART24\System_Programs\itmart24_seo_audit\cat-growth-03`.
+
+CAT-GROWTH-02 still has its original partial execution status and separate owner acceptance with documented limitations on 2026-12-22. AI Code Generator Software remains an owner-approved experiment under uncertainty. LOCAL-QA-01 remains the next engineering priority; Phase 4C.3A-3, IV-08 and every outstanding ownership, containment, publication and production release gate remain unchanged. Phase 4H remains pending and not implemented. No CAT-GROWTH-04 execution, implementation, claiming, synchronization, publication or deployment is authorized by this assessment. The proposed next step is bounded owner/ChatGPT editorial review and unresolved identity/lifecycle clarification, subject to separate authorization.
