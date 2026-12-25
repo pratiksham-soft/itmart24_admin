@@ -4,6 +4,7 @@ import { Modal } from "../../components/ui/modal";
 import { API_BASE_URL } from "../../config/api";
 import ProsConsTab from "./ProsConsTab";
 import SeoContentTab from "./SeoContentTab";
+import ProductActivityLogsTab from "./ProductActivityLogsTab";
 import { useBodyOwnershipStatus } from "./useBodyOwnershipStatus";
 
 type ProductDetailsModalProps = {
@@ -34,6 +35,11 @@ type ProductDetails = {
   media?: Record<string, any>;
   createdAt?: TimestampLike;
   updatedAt?: TimestampLike;
+  submissionSummary?: {
+    status: string; label: string; message: string; lastStage: string;
+    lastActivity: string | null; lastError: string | null; planName: string | null;
+    checks: Array<{ label: string; saved: boolean; optional?: boolean }>;
+  } | null;
   [key: string]: any;
 };
 
@@ -76,7 +82,8 @@ type TabId =
   | "verification"
   | "shopify"
   | "prosCons"
-  | "seoContent";
+  | "seoContent"
+  | "logs";
 
 const tabs: { id: TabId; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -87,6 +94,7 @@ const tabs: { id: TabId; label: string }[] = [
   { id: "verification", label: "Verification" },
   { id: "shopify", label: "Shopify" },
   { id: "seoContent", label: "SEO & Content" },
+  { id: "logs", label: "Logs" },
 ];
 
 const inputClass =
@@ -139,6 +147,8 @@ const ProductDetailsModal = ({
     Record<string, UrlValidationResult | undefined>
   >({});
   const [urlValidationPending, setUrlValidationPending] = useState<Record<string, boolean>>({});
+  const [workspaceCollapsed, setWorkspaceCollapsed] = useState(false);
+  const [registrationCollapsed, setRegistrationCollapsed] = useState(false);
   const bodyOwnership = useBodyOwnershipStatus(productId, isOpen);
 
   useEffect(() => {
@@ -146,6 +156,8 @@ const ProductDetailsModal = ({
     setSeoContentEditing(false);
     setSeoContentDirty(false);
     setProsConsVisited(false);
+    setWorkspaceCollapsed(false);
+    setRegistrationCollapsed(false);
 
     let cancelled = false;
 
@@ -531,30 +543,49 @@ const ProductDetailsModal = ({
       className="m-4 h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-[1280px]"
     >
       <div className="flex h-full flex-col overflow-hidden rounded-[28px] bg-white dark:bg-gray-900">
-        <div className="border-b border-gray-200 px-5 py-5 dark:border-gray-800 lg:px-7">
-          <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
-            <div className="flex flex-col gap-4 sm:flex-row">
-              <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl border border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-800/40">
+        <div className="border-b border-gray-200 px-5 py-4 dark:border-gray-800 lg:px-7">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className={`flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-800/40 ${workspaceCollapsed ? "h-10 w-10" : "h-24 w-24"}`}>
                 {heroMedia ? (
                   <img src={heroMedia} alt={title} className="h-full w-full object-cover" />
                 ) : (
-                  <span className="px-3 text-center text-xs text-gray-400">No media</span>
+                  <span className="px-2 text-center text-[10px] text-gray-400">No media</span>
                 )}
               </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">Product Workspace</p>
+                <h3 className={`mt-1 truncate font-semibold text-gray-900 dark:text-white ${workspaceCollapsed ? "text-lg" : "text-2xl"}`}>
+                  {loading && !record ? "Loading..." : title}
+                </h3>
+                {!workspaceCollapsed && (
+                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{record?.businessName || "Business name not available"}</p>
+                )}
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setWorkspaceCollapsed((v) => !v)}
+                className="rounded-xl border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                aria-expanded={!workspaceCollapsed}
+                aria-label={workspaceCollapsed ? "Expand product workspace" : "Collapse product workspace"}
+              >
+                {workspaceCollapsed ? "Expand" : "Collapse"}
+              </button>
+              <button
+                type="button"
+                onClick={handleClose}
+                className="rounded-xl border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+              >
+                Close
+              </button>
+            </div>
+          </div>
 
+          {!workspaceCollapsed && (
+            <div className="mt-4 flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
               <div className="space-y-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">
-                    Product Workspace
-                  </p>
-                  <h3 className="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
-                    {loading && !record ? "Loading..." : title}
-                  </h3>
-                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    {record?.businessName || "Business name not available"}
-                  </p>
-                </div>
-
                 <div className="flex flex-wrap gap-2">
                   {record?.lifecycleStatus && (
                     <Badge size="sm" color={badgeColor(record.lifecycleStatus)}>
@@ -587,68 +618,61 @@ const ProductDetailsModal = ({
                   <Meta label="Updated" value={formatTimestamp(updatedAt)} />
                 </div>
               </div>
-            </div>
 
-            <div className="flex flex-col gap-3 xl:items-end">
-              <div className="flex flex-wrap gap-2 xl:justify-end">
-                {headerLinks.map((link) => (
-                  <button
-                    key={link.url}
-                    type="button"
-                    onClick={() => safeOpenExternalUrl(link.url)}
-                    className="rounded-xl border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
-                  >
-                    {link.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="grid gap-2 text-sm text-gray-500 dark:text-gray-400 sm:grid-cols-3 xl:max-w-[460px]">
-                <Meta label="Vendor" value={record?.vendorId ?? "-"} />
-                <Meta label="Category" value={category} />
-                <Meta label="Plan" value={selectedPlan} />
-              </div>
-
-              <div className="flex flex-wrap gap-3 xl:justify-end">
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
-                >
-                  Close
-                </button>
-                {activeTab === "seoContent" ? <span className="text-xs text-gray-500">SEO proposals use preview and export below.</span> : editing ? (
-                  <>
+              <div className="flex flex-col gap-3 xl:items-end">
+                <div className="flex flex-wrap gap-2 xl:justify-end">
+                  {headerLinks.map((link) => (
                     <button
+                      key={link.url}
                       type="button"
-                      onClick={cancelEditing}
-                      disabled={saving}
-                      className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                      onClick={() => safeOpenExternalUrl(link.url)}
+                      className="rounded-xl border border-gray-300 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
                     >
-                      Cancel
+                      {link.label}
                     </button>
+                  ))}
+                </div>
+
+                <div className="grid gap-2 text-sm text-gray-500 dark:text-gray-400 sm:grid-cols-3 xl:max-w-[460px]">
+                  <Meta label="Vendor" value={record?.vendorId ?? "-"} />
+                  <Meta label="Category" value={category} />
+                  <Meta label="Plan" value={selectedPlan} />
+                </div>
+
+                <div className="flex flex-wrap gap-3 xl:justify-end">
+                  {activeTab === "logs" ? <span className="text-xs text-gray-500">Activity logs are read-only.</span> : activeTab === "seoContent" ? <span className="text-xs text-gray-500">SEO proposals use preview and export below.</span> : editing ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={cancelEditing}
+                        disabled={saving}
+                        className="rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleSave}
+                        disabled={saving || loading || !draft}
+                        className="rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {saving ? "Saving..." : "Save Changes"}
+                      </button>
+                    </>
+                  ) : (
                     <button
                       type="button"
-                      onClick={handleSave}
-                      disabled={saving || loading || !draft}
+                      onClick={beginEditing}
+                      disabled={loading || !product}
                       className="rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {saving ? "Saving..." : "Save Changes"}
+                      Edit
                     </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={beginEditing}
-                    disabled={loading || !product}
-                    className="rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    Edit
-                  </button>
-                )}
+                  )}
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {(message || error) && (
             <div
@@ -662,6 +686,37 @@ const ProductDetailsModal = ({
             </div>
           )}
         </div>
+
+        {!loading && product?.submissionSummary && (
+          <section aria-label="Product registration status" className={`mx-5 my-3 rounded-2xl border text-sm lg:mx-7 ${product.submissionSummary.status === "completed" ? "border-success-200 bg-success-50 text-success-800 dark:border-success-500/30 dark:bg-success-500/10 dark:text-success-200" : "border-warning-200 bg-warning-50 text-warning-800 dark:border-warning-500/30 dark:bg-warning-500/10 dark:text-warning-200"}`}>
+            <button
+              type="button"
+              onClick={() => setRegistrationCollapsed((v) => !v)}
+              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+              aria-expanded={!registrationCollapsed}
+            >
+              <div className="min-w-0">
+                <h4 className="font-semibold">{product.submissionSummary.label}</h4>
+                <p className="mt-0.5 truncate text-xs opacity-90">
+                  Last step: {product.submissionSummary.lastStage} · {formatTimestamp(product.submissionSummary.lastActivity)}
+                </p>
+              </div>
+              <span className="shrink-0 text-xs font-medium underline decoration-dotted underline-offset-2">
+                {registrationCollapsed ? "Show details" : "Hide details"}
+              </span>
+            </button>
+            {!registrationCollapsed && (
+              <div className="border-t border-current/10 px-4 pb-3 pt-2">
+                <p>{product.submissionSummary.message}</p>
+                <p className="mt-1 text-xs">Last recorded step: {product.submissionSummary.lastStage} · Last activity: {formatTimestamp(product.submissionSummary.lastActivity)}{product.submissionSummary.planName ? ` · Listing plan: ${product.submissionSummary.planName}` : ""}</p>
+                {product.submissionSummary.lastError && <p className="mt-2 font-medium">Recorded error: {product.submissionSummary.lastError}</p>}
+                <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
+                  {product.submissionSummary.checks.map(check => <li key={check.label}>{check.label}: <strong>{check.saved ? "Saved" : check.optional ? "Optional / not added" : "Missing"}</strong></li>)}
+                </ul>
+              </div>
+            )}
+          </section>
+        )}
 
         <div className="border-b border-gray-200 px-5 dark:border-gray-800 lg:px-7">
           <div className="custom-scrollbar flex gap-2 overflow-x-auto py-3">
@@ -693,6 +748,7 @@ const ProductDetailsModal = ({
 
           {!loading && !error && record && (
             <div className="space-y-6">
+              {activeTab === "logs" && productId && <ProductActivityLogsTab key={productId} productId={productId} />}
               {activeTab === "overview" && (
                 <div className="grid gap-6 xl:grid-cols-[1.35fr,0.95fr]">
                   <Card title="Product Overview">
@@ -2244,6 +2300,8 @@ const stripDerivedFields = (value: ProductDetails | null) => {
   delete (clone as Record<string, unknown>).vendorResolved;
   delete (clone as Record<string, unknown>).businessName;
   delete (clone as Record<string, unknown>).claimedByBusinessName;
+  delete (clone as Record<string, unknown>).submissionSummary;
+  delete (clone as Record<string, unknown>).submission;
   return clone;
 };
 
