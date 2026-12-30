@@ -104,6 +104,64 @@ export const getAIProviderRuntimeConfig = async () => {
   };
 };
 
+export type AITaskProviderSelection = {
+  task: string;
+  provider: AIProvider;
+  model: string | null;
+  enabled: boolean;
+  source: "task_config" | "global_default";
+  fallbackToOpenai: boolean;
+};
+
+export const getTaskAIProviderSelection = async (
+  task: string
+): Promise<AITaskProviderSelection> => {
+  const { growthStorageMode, growthStorageContext } = await import("./aiGrowthEngine/storageContext");
+  const databaseMode=growthStorageMode()==="postgres";
+  let databaseConfigs: any[] | null=null;
+  if(databaseMode){
+    const { readState }=await import("./aiGrowthEngine/store");
+    const { withGrowthPersistence }=await import("./aiGrowthEngine/databaseStore");
+    // Database mode never falls back to a stale JSON task configuration or enables
+    // an agent merely because persistence is unavailable.
+    databaseConfigs=growthStorageContext.getStore()?readState().configs:await withGrowthPersistence(()=>readState().configs,{readOnly:true});
+  }
+  let base: { provider: AIProvider; fallbackToOpenai: boolean } = { provider: "openai", fallbackToOpenai: false };
+  try {
+    const runtime = await getAIProviderRuntimeConfig();
+    base = { provider: runtime.provider, fallbackToOpenai: runtime.fallbackToOpenai };
+  } catch {
+    // no DB/env access in isolated test contexts; fall back to safe default
+  }
+  try {
+    const fs = await import("fs");
+    const path = await import("path");
+    const { getStorePath } = await import("./aiGrowthEngine/store");
+    const statePath = getStorePath();
+    if (!databaseMode && !fs.existsSync(statePath)) {
+      return { task, provider: base.provider, model: null, enabled: true, source: "global_default", fallbackToOpenai: base.fallbackToOpenai };
+    }
+    const raw = databaseMode ? {configs:databaseConfigs} : JSON.parse(fs.readFileSync(statePath, "utf-8")) as any;
+    const cfg = Array.isArray(raw?.configs)
+      ? raw.configs.find((c: any) => c?.agentId === task)
+      : (Array.isArray(raw?.agentConfigs) ? raw.agentConfigs.find((c: any) => c?.agentId === task) : null);
+    if (!cfg) {
+      return { task, provider: base.provider, model: null, enabled: true, source: "global_default", fallbackToOpenai: base.fallbackToOpenai };
+    }
+    return {
+      task,
+      provider: toProvider(cfg.provider || base.provider),
+      model: toTrimmedString(cfg.model),
+      enabled: typeof cfg.enabled === "boolean" ? cfg.enabled : true,
+      source: "task_config",
+      fallbackToOpenai: base.fallbackToOpenai,
+    };
+  } catch (error) {
+    if(databaseMode)throw error;
+    return { task, provider: base.provider, model: null, enabled: true, source: "global_default", fallbackToOpenai: base.fallbackToOpenai };
+  }
+};
+
 export const getPublicAIProviderSettings =
   async (): Promise<PublicAIProviderSettings> => {
     const settings = await loadStoredSettings();

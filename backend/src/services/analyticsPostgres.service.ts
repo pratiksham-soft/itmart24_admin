@@ -1,4 +1,5 @@
 import pg from "pg";
+import { readAnalyticsConnectionOptions, readAnalyticsPoolOptions } from "../config/analyticsPostgresOptions";
 import { DEFAULT_ANALYTICS_DATABASE } from "../config/databaseTargets";
 import { PROMO_CODE_TABLE_STATEMENTS } from "./planPromoCodes.schema";
 import {
@@ -42,62 +43,7 @@ const parseIntegerEnv = (
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
-const readConfig = () => {
-  const host =
-    process.env.ANALYTICS_PG_HOST ??
-    process.env.PGHOST ??
-    process.env.POSTGRES_HOST;
-  const user =
-    process.env.ANALYTICS_PG_USER ??
-    process.env.PGUSER ??
-    process.env.POSTGRES_USER;
-  const password =
-    process.env.ANALYTICS_PG_PASSWORD ??
-    process.env.PGPASSWORD ??
-    process.env.POSTGRES_PASSWORD;
-
-  if (!host || !user || !password) {
-    throw new Error(
-      "Missing PostgreSQL analytics configuration. Set ANALYTICS_PG_HOST, ANALYTICS_PG_USER, and ANALYTICS_PG_PASSWORD."
-    );
-  }
-
-  const database =
-    process.env.ANALYTICS_PG_DATABASE ??
-    process.env.PGDATABASE ??
-    process.env.POSTGRES_DATABASE ??
-    DEFAULT_ANALYTICS_DATABASE;
-
-  const sslEnabled = parseBooleanEnv(
-    process.env.ANALYTICS_PG_SSL ?? process.env.PGSSLMODE,
-    false
-  );
-
-  return {
-    host,
-    port: parseIntegerEnv(
-      process.env.ANALYTICS_PG_PORT ?? process.env.PGPORT,
-      DEFAULT_PORT
-    ),
-    connectionTimeoutMillis: parseIntegerEnv(
-      process.env.ANALYTICS_PG_CONNECT_TIMEOUT_MS,
-      15000
-    ),
-    user,
-    password,
-    database,
-    max: parseIntegerEnv(process.env.ANALYTICS_PG_POOL_MAX, 8),
-    idleTimeoutMillis: parseIntegerEnv(
-      process.env.ANALYTICS_PG_IDLE_TIMEOUT_MS,
-      30000
-    ),
-    ssl: sslEnabled
-      ? {
-          rejectUnauthorized: false,
-        }
-      : undefined,
-  };
-};
+const readConfig = () => readAnalyticsConnectionOptions(DEFAULT_ANALYTICS_DATABASE);
 
 const quoteIdentifier = (value: string) =>
   `"${String(value).replace(/"/g, "\"\"")}"`;
@@ -116,30 +62,7 @@ const buildClientConfig = (database: string) => {
   };
 };
 
-const getPoolConfig = () => {
-  const config = readConfig();
-
-  return {
-    host: config.host,
-    port: config.port,
-    connectionTimeoutMillis: config.connectionTimeoutMillis,
-    user: config.user,
-    password: config.password,
-    database: config.database,
-    max: config.max,
-    idleTimeoutMillis: config.idleTimeoutMillis,
-    query_timeout: parseIntegerEnv(
-      process.env.ANALYTICS_PG_QUERY_TIMEOUT_MS,
-      60000
-    ),
-    statement_timeout: parseIntegerEnv(
-      process.env.ANALYTICS_PG_STATEMENT_TIMEOUT_MS,
-      60000
-    ),
-    keepAlive: true,
-    ssl: config.ssl,
-  };
-};
+const getPoolConfig = () => readAnalyticsPoolOptions(DEFAULT_ANALYTICS_DATABASE);
 
 export const getAnalyticsConfigSummary = () => {
   const config = readConfig();
@@ -1762,6 +1685,10 @@ export const ensureTables = async () => {
     client.release();
   }
 };
+
+// Configuration only; explicit maintenance commands must not run the broad lazy
+// initializer (which also manages unrelated Admin tables).
+export const getAnalyticsPoolOptions = getPoolConfig;
 
 export const initializeAnalyticsPostgres = async () => {
   if (

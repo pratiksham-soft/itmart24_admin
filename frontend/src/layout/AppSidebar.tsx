@@ -200,6 +200,11 @@ const navItems: NavItem[] = [
   },
   {
     icon: <PlugInIcon />,
+    name: "AI Growth Engine",
+    path: "/ai-growth-engine",
+  },
+  {
+    icon: <PlugInIcon />,
     name: "Marketing",
     subItems: [
       {

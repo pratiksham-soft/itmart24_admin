@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router";
+﻿import { BrowserRouter as Router, Routes, Route } from "react-router";
 import SignIn from "./pages/AuthPages/SignIn";
 import SignUp from "./pages/AuthPages/SignUp";
 import NotFound from "./pages/OtherPage/NotFound";
@@ -55,6 +55,15 @@ import CRMSettingsPage from "./pages/Marketing/CRM/CRMSettingsPage";
 import Users from "./pages/Users/Users";
 import GuestUsers from "./pages/Users/GuestUsers";
 import UserSettings from "./pages/Users/UserSettings";
+import AIGrowthEngineLayout from "./pages/AIGrowthEngine/AIGrowthEngineLayout";
+import AIGrowthOverview from "./pages/AIGrowthEngine/AIGrowthOverview";
+import AIGrowthSeoIntelligence from "./pages/AIGrowthEngine/AIGrowthSeoIntelligence";
+import AIAssignmentsJobs from "./pages/AIGrowthEngine/AIAssignmentsJobs";
+import AIProposalsReview from "./pages/AIGrowthEngine/AIProposalsReview";
+import AIActivityLogs from "./pages/AIGrowthEngine/AIActivityLogs";
+import AIUsageBudget from "./pages/AIGrowthEngine/AIUsageBudget";
+import AIAgentConfiguration from "./pages/AIGrowthEngine/AIAgentConfiguration";
+import { Navigate } from "react-router";
 
 
 export default function App() {
@@ -114,6 +123,16 @@ export default function App() {
             <Route path="/marketing/crm/reports" element={<ReportsPage />} />
             <Route path="/marketing/crm/settings" element={<CRMSettingsPage />} />
             <Route path="/marketing/settings" element={<Settings />} />
+            <Route path="/ai-growth-engine" element={<AIGrowthEngineLayout />}>
+              <Route index element={<Navigate to="/ai-growth-engine/overview" replace />} />
+              <Route path="overview" element={<AIGrowthOverview />} />
+              <Route path="seo-intelligence" element={<AIGrowthSeoIntelligence />} />
+              <Route path="assignments-jobs" element={<AIAssignmentsJobs />} />
+              <Route path="proposals" element={<AIProposalsReview />} />
+              <Route path="activity-logs" element={<AIActivityLogs />} />
+              <Route path="usage-budget" element={<AIUsageBudget />} />
+              <Route path="configuration" element={<AIAgentConfiguration />} />
+            </Route>
             <Route path="/users" element={<Users />} />
             <Route path="/users/guest-users" element={<GuestUsers />} />
             <Route path="/users/settings" element={<UserSettings />} />
@@ -160,3 +179,5 @@ export default function App() {
     </>
   );
 }
+
+

@@ -1,8 +1,85 @@
 # Documentation changelog
 
-Documentation version: 2.5.0 | Updated: 2026-12-23 | Last verified: local source/configuration/evidence inspection 2026-12-13 (previous 2026-12-12); no fresh provider or production test.
+## PRODUCTION-01 current checkpoint
 
-Evidence: machine metadata, actual source paths and linked historical receipts. Related work: Phase 1-3D.2; this documentation-only continuity task. Limitations: dated state is not an evergreen live lookup.
+Current Growth Engine status — 2026-12-30 (PRODUCTION-01): 02D-IV-01 independently PASS (107/107, zero skips; 34/34 source and all preservation checks), owner accepts bounded 01–02D technical milestones. Production preflight/backup and disabled startup guards completed; 63-file release reconciled (57 Growth Engine + six existing production preservation files), focused recovery 67/67 and final backend/frontend type checks/builds 4/4 PASS. Owner will manually commit/push main. Growth Engine NOT deployed; schema/import/live monitoring/worker/schedule NOT activated; first-run GSC/GA4/AI attempts zero. Await owner SHA + successful GitHub Actions result, then resume actual deployment verification and bounded activation. AI/paid generation stays disabled; exact expiry 2027-01-06 00:00 UTC. Policy v2.5.0, unrelated work and historical backlog remain unchanged.
+
+Evidence: [production checkpoint](../../../itmart24_seo_audit/ai-growth-engine-production-01/PRODUCTION_ACTIVATION_REPORT.md), [final owner release handoff](../../../itmart24_seo_audit/ai-growth-engine-production-01/FINAL_OWNER_RELEASE_HANDOFF.md), [02D independent PASS](../../../itmart24_seo_audit/ai-growth-engine-02d-iv-01/INDEPENDENT_VERIFICATION_REPORT.md).
+
+Earlier dated status entries below are historical and superseded for current Growth Engine deployment status.
+
+**Current Growth Engine status — 2026-12-30 (02D):** 02C-IV-01 independently PASS: bounded autonomous monitoring accepted (89/89 final regressions, 34/34 source and 45/45 preservation fingerprints). Owner-authorized Codex implemented AI-assisted evidence-backed SEO proposals locally: existing OpenAI/Groq task selection, reviewed factual candidates, strict validation and unknown-baseline protection, durable budget reservations/fencing/idempotency/review revisions, optional disabled scheduled batches and existing-screen controls. **107/107 regressions PASS, zero skips; backend/frontend type checks/builds PASS.** AI generation and scheduled generation remain disabled by default; paid allowance defaults to zero. 02D independent OpenCode QA, owner acceptance and all production/spending activation remain pending. No live AI/Google, paid API, publication/indexing, production database access or deployment. Policy v2.5.0 and prior milestones/backlog remain unchanged.
+
+Evidence: [02C independent acceptance](../../../itmart24_seo_audit/ai-growth-engine-02c-iv-01/INDEPENDENT_VERIFICATION_REPORT.md), [02D implementation](../../../itmart24_seo_audit/ai-growth-engine-02d/IMPLEMENTATION_REPORT.md), [OpenCode handoff](../../../itmart24_seo_audit/ai-growth-engine-02d/OPENCODE_INDEPENDENT_VERIFICATION_HANDOFF.md). Guide: [AI proposals](../AI-Growth-Engine/AI-PROPOSALS-02D.md).
+
+**Historical 02C implementation snapshot (superseded by independent acceptance/current status above):** 02B-IV-01 independently PASS: bounded local PostgreSQL persistence accepted (71/71 tests, zero skips; 45/45 fingerprints matched). Owner-authorized Codex implemented 02C locally: durable daily/weekly SEO monitoring, explicit disabled-by-default live/worker gates, PostgreSQL occurrence/attempt/budget coordination, fenced atomic commits, bounded recovery, conservative source-specific comparisons and controls within the existing SEO screen. **89/89 combined regressions PASS, zero skips; backend/frontend type checks and builds PASS.** 02C independent OpenCode verification, owner acceptance, production readiness and activation remain pending. Zero live provider requests, paid AI, indexing, publication, production database access or deployment. Permanent Working Policy v2.5.0 and all prior milestones/backlog identities remain unchanged.
+
+Evidence: [02B independent acceptance](../../../itmart24_seo_audit/ai-growth-engine-02b-iv-01/INDEPENDENT_VERIFICATION_REPORT.md), [02C implementation](../../../itmart24_seo_audit/ai-growth-engine-02c/IMPLEMENTATION_REPORT.md), [02C OpenCode handoff](../../../itmart24_seo_audit/ai-growth-engine-02c/OPENCODE_INDEPENDENT_VERIFICATION_HANDOFF.md). Operating guide: [scheduled SEO monitoring](../AI-Growth-Engine/MONITORING-02C.md).
+
+**Historical 02B implementation snapshot (initial verification, superseded by the 02C status above):** LIVE-02 independently PASS: bounded GSC and GA4 runtime integration accepted; no further live retrieval is required for storage verification. Codex implemented **AI-GROWTH-ENGINE-02B** locally under explicit high-risk owner authorization: dedicated PostgreSQL persistence, atomic commits/supersession, database idempotency and provider leases, review revisions, explicit backed-up JSON migration, and controlled JSON mode. **71/71** combined regressions (56 retained + 15 new), backend/frontend type checks and builds PASS; actual CLI validation/schema/dry-run/import/repeat checks PASS in an isolated loopback PostgreSQL cluster. **02B independent OpenCode verification, owner acceptance and production activation remain pending.** No production DB access/mutation, deployment, live Google retrieval, paid AI, indexing or publication occurred in 02B. Permanent Working Policy v2.5.0 and all previous milestones/backlog priorities remain unchanged.
+
+Evidence: [02B implementation report](../../../itmart24_seo_audit/ai-growth-engine-02b/IMPLEMENTATION_REPORT.md), [OpenCode handoff](../../../itmart24_seo_audit/ai-growth-engine-02b/OPENCODE_INDEPENDENT_VERIFICATION_HANDOFF.md), [LIVE-02 independent PASS](../../../itmart24_seo_audit/ai-growth-engine-02a-live-02/INDEPENDENT_VERIFICATION_REPORT.md). See [persistence and migration guide](../AI-Growth-Engine/PERSISTENCE-02B.md).
+
+Documentation version: 2.9.0 | Updated: 2026-12-30 | Last verified: 02D isolated PostgreSQL/fake AI regressions and type checks/builds 2026-12-30 Asia/Kolkata; historical provider observations retain their own dates.
+
+Evidence: the dated final-release entry below records actual controlled deployment and production readbacks. Historical entries retain their original scope and permissions. This does not establish general release acceptance or ongoing production authorization.
+
+
+## 2026-12-29 - AI-GROWTH-ENGINE-02A (local fixture-verified; live provider activation pending owner authorization)
+
+- **Prior acceptance recorded:** independent `AI-GROWTH-ENGINE-01-IV-R2` passed and owner accepted the bounded local foundation; historical R2 pending text below is preserved as history.
+- **Implemented locally (SEO Intelligence Agent only):** bounded read-only stdio MCP client reusing existing GSC/GA4 connectors; explicit `AI_GROWTH_LIVE_ANALYTICS_ENABLED` gate disabled by default; GSC property/timezone/search-type contracts and GA4 property/stream/host/channel contracts; exact cohort max 33 products; max 90-day range; TTL cache 15 minutes default; retrieval-key + fingerprint evidence dedupe; source-specific warnings/errors/unknown-not-zero handling; zero-cost usage/activity/status records.
+- **API/UI:** `GET /api/ai-growth-engine/analytics/status` (read), `POST /api/ai-growth-engine/analytics/refresh` (edit; 409 when disabled); provider status cards, date range, GSC/GA4 source selection, force-refresh and source results on SEO Intelligence page; CSV/JSON import fallback retained.
+- **Verification:** 02A focused tests 4/4 using controlled fixture MCP (no live provider calls); combined R1/R2/02A 51/51 pass; backend `tsc --noEmit`, frontend `tsc -b` and Vite production build pass. Live GSC/GA4 connectivity remains **not verified**; no production deployment, data mutation, publication, indexing request, paid AI call or browser launch occurred.
+- **Evidence:** [02A implementation report](../../../itmart24_seo_audit/ai-growth-engine-02a/IMPLEMENTATION_REPORT.md), [local status](../AI-Growth-Engine/R2-LOCAL-STATUS.md).
+
+## 2026-12-29 - AI-GROWTH-ENGINE-01-R2 (local correction complete; independent acceptance pending)
+
+AI-GROWTH-ENGINE-01-R2 is implemented and locally verified under explicit owner authorization for Codex. Independent OpenCode verification and owner acceptance are PENDING. IV-R1 findings 2/3/4/5/7/8 corrected; accepted authorization, identity/publication and provider capabilities preserved. R2 tests 36/36 and SEO domain/security regressions 37/37 pass; backend compile, frontend type checks and Vite build pass. No production or paid-provider action.
+
+- Authoritative prior review: IV-R1 FAIL, six unresolved findings; historical R1 claims below remain implementation-agent evidence.
+- Corrections: legacy lineage quarantine; source/grain/window/timezone-aware observations with completeness; exact selection and strict schema-compatible provenance; staged atomic local execution and recovery; stable idempotency and unified actionable counts/cards.
+- Evidence: [correction report](../../../itmart24_seo_audit/ai-growth-engine-01-r2/CORRECTION_REPORT.md), [OpenCode handoff](../../../itmart24_seo_audit/ai-growth-engine-01-r2/OPENCODE_INDEPENDENT_VERIFICATION_HANDOFF.md), [local contract](../AI-Growth-Engine/R2-LOCAL-STATUS.md).
+- Status is implementation-agent verified only. Permanent hybrid policy, all 39 backlog identities/priorities, earlier receipts, production gates and unrelated work are preserved.
+
+## 2026-12-29 - AI-GROWTH-ENGINE-01-R1 (IV FAIL corrections, local verified)
+
+- Independent verification (AI-GROWTH-ENGINE-01-IV) recorded as **FAIL** with 9 required corrections: `D:\IT MART24\System_Programs\itmart24_seo_auditi-growth-engine-01-iv\INDEPENDENT_VERIFICATION_REPORT.md`.
+- Applied focused corrections (no redesign/restart): route role authz 403 on all AI Growth Engine reads/mutations (401 preserved); test fixtures excluded by default with provenance propagated to derived records/counts; source-aware metric merge (no GSC/GA4 overwrite), row-grain aggregation, query/page separation, unsupported/ambiguous format+date+timezone validation; missing/whitespace values preserved as unknown, zeros preserved, CTR/rate unit normalization, no zero-based conclusions from missing search metrics; evidenceIds control analysis + actual contributing evidence/periods/source identity recorded + baseline snapshots linked; explicit duplicate-block/publication-state rules (no "not a duplicate"/"do not duplicate" false block; preserved/published caution); corrupt state preserved with backup + invalid rows rejected before commit + failed runs recorded (local single-writer boundary kept); idempotent identical reruns reuse results without inflating counts/history preserved; canonical provider task-config store path used.
+- Verification: `backend/tests/aiGrowthEngine.r1.test.js` 11/11 PASS; backend tsc/build PASS; frontend tsc/build PASS. Existing unrelated `productSeoEditorial.ui.test.js` harness setup failure remains separately documented.
+- Report: `D:\IT MART24\System_Programs\itmart24_seo_auditi-growth-engine-01-r1\CORRECTION_REPORT.md`. **Independent acceptance not marked complete.**
+
+## 2026-12-29 - AI-GROWTH-ENGINE-01 (local implementation, verified)
+
+- Implemented AI Growth Engine foundation in Admin (local): backend module `backend/src/services/aiGrowthEngine/*`, route `/api/ai-growth-engine`, frontend `AI Growth Engine` menu/pages, task-specific AI provider selection extension (backward-compatible).
+- Functional SEO Intelligence Agent only: loads retained cohort (33 recently improved vendor products) + retained GSC/GA4 baseline evidence; supports validated CSV/JSON evidence import (GSC/GA4/Bing/technical/manual/test fixture with explicit fixture flag).
+- End-to-end local workflow verified by smoke tests: import evidence -> normalize/validate -> identify/prioritize opportunities -> generate reviewable SEO proposals -> record assignment/job/activity/usage/baseline snapshots. No paid AI calls (usage logged as deterministic, requests=0, cost=0).
+- Safety: no production deploy/publish/indexing/vendor emails/production DB mutation/production-connected browser tests. Proposal approval is review-state only; no live Shopify publish.
+- Verification: backend `tsc --noEmit` PASS, backend `npm run build` PASS, frontend `tsc -b` PASS, frontend `npm run build` PASS. Evidence report: `D:\IT MART24\System_Programs\itmart24_seo_audit\ai-growth-engine-01\IMPLEMENTATION_REPORT.md`.
+## 2026-12-29 - AI-GROWTH-ENGINE-PLANNING-01 (documentation-only)
+
+**Outcome:** Owner-approved AI Growth Engine planning direction recorded in permanent Project Sources. No application source, production resource, dependency, paid API, browser execution, or capability audit was performed. AI-GROWTH-ENGINE-01 implementation was **not started**.
+
+**Owner decision (recorded):** Functional SEO Intelligence Agent is the first implementation priority. Development sequence: (1) AI-GROWTH-ENGINE-01 Shared Foundation + Functional SEO Intelligence Agent (NOT STARTED; separate implementation instruction required), (2) Product Intelligence Agent (PLANNED / NOT STARTED), (3) Content Intelligence Agent (PLANNED / NOT STARTED), (4) Vendor Growth & Revenue Agent (PLANNED / NOT STARTED), (5) Social Marketing Agent (PLANNED / NOT STARTED).
+
+**Permanent references added:** `Documentation/AI-Growth-Engine/AI-GROWTH-ENGINE-MASTER-PLAN.md` and `Documentation/AI-Growth-Engine/EXISTING_CAPABILITY_INVENTORY.md` (read-only evidence; planning approval does not authorize code/production changes).
+
+**Preserved:** all previous milestones, production publication receipts (including 2026-12-26 VENDOR-SEO-04-FINAL-RELEASE-AND-PUBLICATION), unresolved blockers, historical decisions, pending assignments, backlog IDs/priorities, LOCAL-QA-01 engineering priority/gates, Phase 4C holds, and the permanent risk-based hybrid AI-agent working policy (v2.5.0). This temporary implementation priority is not hardcoded into permanent agent working instructions.
+
+**Updated Project Sources:** `PROJECT_STATE.json`, `CHANGELOG.md`, `13-ROADMAP-AND-PENDING-TASKS.md`; reconciled priority/reference statements in `11-AI-AGENT-HANDOFF/MASTER-HANDOFF.md`, `11-AI-AGENT-HANDOFF/QUICK-CONTEXT.md`, `README.md`.
+
+## 2026-12-26 â€” VENDOR-SEO-04-FINAL-RELEASE-AND-PUBLICATION
+
+Owner-authorized production results: 7/7 remaining R1 SEO packages (55 exact fields), 10/10 protected description corrections (8 retrospective), 14/14 official media files, 5/5 computed registration completions, and 5/7 category corrections verified in both systems.
+
+The narrow Admin release installed six accepted source files and six exact compiled artifacts. Existing IV-08 live implementation/compile matched the independently accepted source and was exercised using genuine authenticated exact-revision drafts, approvals and publications. The Admin Shopify API now explicitly requests its already-served 2026-01 contract; startup plan seeding was disabled to preserve unrelated plan data. The owner separately approved removal of only the production category CSV's three-byte BOM; all 1,261 mapping records are unchanged. No unrelated application source was edited or deployed.
+
+Remaining production blockers are explicit: Vendor resolver/context changes are unreleased because the actual production frontend baseline lacks its productActivity.service build dependency; Vantage MDM's Shopify category changes await guarded Firestore reconciliation after removal of a legacy unmapped collection; EZ Floor Planner's existing collection uses TYPE/EQUALS rather than the accepted type_multiple metafield-rule contract. Neither category is reported completed. Public rendering remains UNVERIFIED after HTTP 429; live main-theme contract and exact storage readbacks pass.
+
+ReWords Pros & Cons (6 Pros/6 Cons), prices, subscriptions/current pointers, ownership, existing media, older duplicate 9817380094191 and unrelated captured fields are preserved. All 39 backlog identities/priorities, historical milestones/failures, LOCAL-QA-01 priority and unrelated engineering holds remain. No billing/subscription changes, indexing, paid research or email sending occurred. This dated scope does not declare Phase 4C or RISE-1 complete.
+
+Evidence: [production report](../../../itmart24_seo_audit/vendor-seo-04-final-release-and-publication/PUBLICATION_RESULTS.md), [exact readbacks](../../../itmart24_seo_audit/vendor-seo-04-final-release-and-publication/EXACT_SHOPIFY_READBACKS.json), [remaining blockers](../../../itmart24_seo_audit/vendor-seo-04-final-release-and-publication/REMAINING_RELEASE_BLOCKERS.md). The historical text below retains its observation dates and permissions; it is not a current blanket prohibition or approval.
+
 
 ## Level 1 - What changed
 
@@ -63,7 +140,7 @@ Record date/version, exact change, authoritative source and limitations. Update 
 - Documents updated: PROJECT_STATE.json, 13-ROADMAP-AND-PENDING-TASKS.md, ITMART24-ENTERPRISE-GROWTH-STRATEGY.md, CHANGELOG.md.
 - Deliverables: `D:\IT MART24\System_Programs\itmart24_seo_audit\cat-growth-01`.
 
-## Version 2.5.0 — Phase 4C.3A-3 local acceptance, permanent hybrid model and Local QA priority, 2026-12-13
+## Version 2.5.0 â€” Phase 4C.3A-3 local acceptance, permanent hybrid model and Local QA priority, 2026-12-13
 
 - Owner authorization 2026-12-13 IST (Asia/Kolkata). Documentation-only consolidation. The one-time Codex implementation trial has ENDED. No production release, deployment, ownership activation, publication or browser launch follows from these decisions.
 - Bounded LOCAL technical acceptance recorded for Phase 4C.3A-3: IV-04 PASS (bounded local), IV-09 PASS (bounded local), IV-07 PASS (bounded local) with IV-07 success cleanup explicitly BLOCKED pending IV-08 independent publication readback. Publication remains uncertain/guarded.
@@ -140,7 +217,7 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - Preserved VGP-01..VGP-05 evidence, qualifications and pending recommendations; preserved DOC-GROWTH-01/R1 corrections; preserved all engineering, containment, editorial and production release blockers.
 - Evidence: `D:\IT MART24\System_Programs\itmart24_seo_audit\vendor-growth-pilot\vgp-06` (updated inventory, reconciliation, implementation report, change inventory, artifact SHA-256 sums).
 
-## Version 2.4.0 — Phase 4C.3A-3 bounded writer-safety trial, 2026-12-12
+## Version 2.4.0 â€” Phase 4C.3A-3 bounded writer-safety trial, 2026-12-12
 
 - New explicit owner authorization permits Codex implementation of IV-04, IV-07, IV-09 and associated tests/manual preparation/documentation for this assignment only. The earlier exception was not reused. Permanent agent responsibilities and production restrictions remain unchanged; hybrid continuation requires a later owner decision.
 - ChatGPT grants bounded local source acceptance of Phase4C.3A-2 in this assignment, based on implementation evidence and independent OpenCode183/183. This is separate from final owner acceptance. Historical independent failures are preserved. Corrected the stale PROJECT_STATE locallyImplementedUndeployed Round2 pending-reverification text.451 and183 overlap; no634-unique-test claim.
@@ -151,19 +228,19 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - Four permanent documents updated only:PROJECT_STATE,CHANGELOG,CODEX-WORKING-INSTRUCTIONS,OPENCODE-WORKING-INSTRUCTIONS. Architecture/roadmap historical descriptions were not regenerated; their stale source details are recorded as a limitation. All39 backlog records/priorities,19 original IDs,seven historical sub-IDs,candidates,milestones and historical evidence preserved.
 - Evidence:`D:\IT MART24\System_Programs\itmart24_seo_audit\phase-4c3a-3-writer-safety` (implementation report, exact source inventory, regression results, owner guide/report template and OpenCode QA handoff).
 
-## Version 2.3.0 — Exceptional repair acceptance review and DOC.A2-01 closure, 2026-12-11
+## Version 2.3.0 â€” Exceptional repair acceptance review and DOC.A2-01 closure, 2026-12-11
 
 - Exceptional implementation (owner-authorized one-time Codex exception, 2026-12-10): Codex implemented the four remaining source groups (IV-03.A2-01, IV-03.A2-03, IV-03.A2-04, IV-05.A2-01) and the associated narrow IV-01 status restoration. Its 451 unique passing tests are implementation-agent verification, not independent verification. The exception has ended; normal agent responsibilities are restored.
-- Final-source reconciliation: all 13 changed/new files in the actual worktree match the main changed-files inventory. The `other_baseline_preservation` collection wrongly labeled ten modified files `unchanged:true`; eight of those carry the correct final fingerprint and only the label is wrong. For `productEditorial.body.store.ts` (57372/`91cf57aa…`) and `vendor_portal/backend/services/shopifyProductSync.service.js` (89891/`c01c5017…`) the preservation value is an intermediate snapshot, not final (final: 58298/`4b22396a…` and 90738/`225e5acd…`). The vendor value is explicitly recorded as a pre-pending-attempt-fix candidate in REGRESSION_RESULTS.json; the exact capture point of the store value is not established by retained evidence. No final-source drift found.
+- Final-source reconciliation: all 13 changed/new files in the actual worktree match the main changed-files inventory. The `other_baseline_preservation` collection wrongly labeled ten modified files `unchanged:true`; eight of those carry the correct final fingerprint and only the label is wrong. For `productEditorial.body.store.ts` (57372/`91cf57aaâ€¦`) and `vendor_portal/backend/services/shopifyProductSync.service.js` (89891/`c01c5017â€¦`) the preservation value is an intermediate snapshot, not final (final: 58298/`4b22396aâ€¦` and 90738/`225e5acdâ€¦`). The vendor value is explicitly recorded as a pre-pending-attempt-fix candidate in REGRESSION_RESULTS.json; the exact capture point of the store value is not established by retained evidence. No final-source drift found.
 - Independent targeted OpenCode review (2026-12-11): reviewed Admin `productEditorial.body.store.ts`, `productEditorial.body.service.ts`, `shopifyProductSync.ts` and Vendor `shopifyProductSync.service.js` against OPERATION_AUTHORITY_CONTRACT.md. Verified: fixed-client execution is owned by `executeBodyProductMutation`; `recordRemoteCompletion`/`enterDispatch` are module-private; retired begin/complete setters reject before writes; 202/application-error/missing-or-wrong-identity responses never complete; publication callback flags and attempt APIs cannot manufacture success; `retainedContext` fences full context; terminal operation identities cannot reacquire a lease; canonical v3 readers block unsupported v2/legacy/null roots and both mounted GETs return 503/omit:true for malformed protection; Vendor schema validity now matches the unchanged Admin validator with nullable historical distinctions preserved.
-- Independent execution: `node --require ts-node/register --experimental-vm-modules --test tests/productEditorial.body.exceptional-repair.test.mjs tests/productEditorial.body.publication-authority.test.js` in the Admin backend → 183/183 pass, exit 0 (raw receipt retained). Bounded local technical acceptance recommended for IV-03.A2-01, IV-03.A2-03, IV-03.A2-04, IV-05.A2-01 and the associated narrow IV-01.
+- Independent execution: `node --require ts-node/register --experimental-vm-modules --test tests/productEditorial.body.exceptional-repair.test.mjs tests/productEditorial.body.publication-authority.test.js` in the Admin backend â†’ 183/183 pass, exit 0 (raw receipt retained). Bounded local technical acceptance recommended for IV-03.A2-01, IV-03.A2-03, IV-03.A2-04, IV-05.A2-01 and the associated narrow IV-01.
 - Corrected historical accounting recorded: Round 2 independent result was 268 supplied regression tests + 52 safety assertions + 29 defect-observation assertions = 81 independent assertions; Round 1 retained evidence recorded 20 defect observations, not 23. Passing observation assertions are not safety passes.
 - DOC.A2-01 locally corrected in this version across PROJECT_STATE.json, CHANGELOG.md, OPENCODE-WORKING-INSTRUCTIONS.md and CODEX-WORKING-INSTRUCTIONS.md. Independent documentation verification is PENDING.
-- Preserved: original 19 correction IDs, seven sub-correction IDs, 39 backlog records/priorities, candidates, milestones, historical evidence, and the unchanged 19441-byte/`83f0cd2b…` concurrency test. `ITMART24-COMPLETE-SYSTEM-ARCHITECTURE.md` was not regenerated; body-coordination-v3 deliberately blocks unsupported old records without migration.
+- Preserved: original 19 correction IDs, seven sub-correction IDs, 39 backlog records/priorities, candidates, milestones, historical evidence, and the unchanged 19441-byte/`83f0cd2bâ€¦` concurrency test. `ITMART24-COMPLETE-SYSTEM-ARCHITECTURE.md` was not regenerated; body-coordination-v3 deliberately blocks unsupported old records without migration.
 - Not accepted or complete: final ChatGPT/owner acceptance, full IV-17, publication independent readback (publication remains uncertain and guarded), legacy recovery/migration, creation-policy redesign, security qualification and coordinated deployment. No Phase 4C.3A-3 work was initiated. No production access, deployment, ownership activation, publication or Git mutation occurred.
 - Evidence: D:\IT MART24\System_Programs\itmart24_seo_audit\phase-4c3a-2-acceptance-and-documentation\ (FOCUSED_ACCEPTANCE_REVIEW.md, FINAL_SOURCE_EVIDENCE_RECONCILIATION.json, FOCUSED_REGRESSION_RESULTS.json, DOCUMENTATION_UPDATE_EVIDENCE.md, DOCUMENTATION_CHANGE_INVENTORY.json).
 
-## Version 2.2.0 — Phase 4C.3A-2 Corrective Implementation Round 2, 2026-12-09
+## Version 2.2.0 â€” Phase 4C.3A-2 Corrective Implementation Round 2, 2026-12-09
 
 - Round 1 independent verification (directory `phase-4c3a-2-correction-round-1-verification`, four artifacts SHA-256 verified) failed IV-03, IV-05 and the narrow IV-01 malformed-status contract, and failed documentation. IV-03.A2-02 (dispatch-target binding) and IV-03-IV-05.A2-T01 (behavioral/MVCC coverage) were independently accepted and are preserved. Five groups remained: IV-03.A2-01, IV-03.A2-03, IV-03.A2-04, IV-05.A2-01 and DOC.A2-01.
 - Added a persisted operation lifecycle to the existing guard: authoritative acquisition records immutable product/Shopify/operation/lease/holder/mode context; writers must persist dispatch entry before issuing a request; completion requires a validated application response with explicit matching product identity; failure/timeout/pending/error responses retain protection.
@@ -173,7 +250,7 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - Local implementation-agent verification only: Admin 149/149 (including the Round 2 focused suite separately), Vendor 27/27, shared parity 59/59, UI status 17/17, backend TypeScript exit 0, frontend production build exit 0 with retained warnings. Independent re-verification pending; IV-03 and IV-05 are NOT accepted.
 - Evidence: D:\IT MART24\System_Programs\itmart24_seo_audit\phase-4c3a-2-correction-round-2\IMPLEMENTATION_EVIDENCE.md. Deferred: IV-04, IV-07, IV-09, IV-12, IV-14. No production access, deployment, ownership activation, publication or Git mutation. Original 19 IDs, 39 backlog entries, candidates and milestones preserved.
 
-## Version 2.1.0 — Phase 4C.3A-2 Corrective Implementation Round 1, 2026-12-09
+## Version 2.1.0 â€” Phase 4C.3A-2 Corrective Implementation Round 1, 2026-12-09
 
 - December 9, 2026 independent focused verification of the Phase 4C.3A-2 implementation failed IV-03 and IV-05. It also identified a narrow Phase 4C.3A-1 preservation regression: malformed protected ownership was presented as ordinary approvedOwned HTTP 200. IV-02 and the Admin portion of IV-17 credential isolation remained preserved; full IV-17 is not resolved. Independent artifacts: `phase-4c3a-2-independent-verification` (report, remaining-corrections inventory, focused results and independent probes), all SHA-256 verified before use.
 - Seven sub-corrections were assigned and locally implemented, retaining their original correction relationships: IV-03.A2-01 ambiguous persistent guards; IV-03.A2-02 dispatch-target binding; IV-03.A2-03 legacy holder-only cleanup; IV-03.A2-04 evidence-based guard resolution; IV-05.A2-01 protective retention versus authoritative metadata validity (including the IV-01 status semantics); IV-03-IV-05.A2-T01 permanent safety regressions with deterministic transaction conflicts/retries/aborts and actual writer payloads; DOC.A2-01 documentation consistency.
@@ -182,7 +259,7 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - Local implementation checks (not independent acceptance): Admin backend 145/145, Vendor 20/20, shared cross-application parity 54/54 (including 29 retained fixtures through both actual writers and deterministic MVCC contention in both orders), UI status 17/17, backend TypeScript exit 0, frontend production build exit 0 with retained third-party/CSS/chunk warnings. Node v22.19.0.
 - Evidence: D:\IT MART24\System_Programs\itmart24_seo_audit\phase-4c3a-2-correction-round-1\IMPLEMENTATION_EVIDENCE.md. IV-03 and IV-05 remain NOT accepted until independent re-verification. Original 19 correction IDs, all 39 backlog entries, historical implementation claims, candidates and deferred milestones are preserved. No production access, deployment, ownership activation, publication or Git mutation occurred.
 
-## Version 2.0.0 — Phase 4C.3A-2 Atomic Coordination and Ownership Decision, 2026-12-09
+## Version 2.0.0 â€” Phase 4C.3A-2 Atomic Coordination and Ownership Decision, 2026-12-09
 
 - IV-03: Admin and Vendor Portal now acquire body coordination atomically in one Firestore transaction: product existence/identity, ownership safety, active lease, persistent write guard, unresolved publication attempt, and expected revision/hash are all checked before any write. A successful acquisition writes the lease, the global lease index, the root write guard and history together; a failure writes nothing.
 - Operation identity is generated once per logical operation outside the transaction and survives retries. Renew and release are fenced by holder plus operation identity; legacy holder-only leases remain releasable. Lease release never resolves the persistent guard. Guard resolution requires holder plus exact operation identity, and records resolution evidence.
@@ -192,7 +269,7 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - Evidence: D:\IT MART24\System_Programs\itmart24_seo_audit\phase-4c3a-2-atomic-coordination\IMPLEMENTATION_EVIDENCE.md. Deferred dependencies reported, not implemented: IV-04, IV-07, IV-09, IV-12, IV-14.
 - No production access/operations, deployment, Git commit/push, ownership activation or product publication occurred or is authorized. Phase 4C.3A-1 acceptance (IV-01, IV-02, Admin IV-17) and historical Phase 4C.2B acceptance are preserved.
 
-## Version 1.9.0 — Limited owner-authorized Codex repair of Phase 4C.3A-1, 2026-12-09
+## Version 1.9.0 â€” Limited owner-authorized Codex repair of Phase 4C.3A-1, 2026-12-09
 
 - The owner explicitly authorized this bounded implementation exception after repeated unsuccessful OpenCode corrections. The normal Codex read-only verification policy remains mandatory for other assignments.
 - Historical outcomes are retained: OpenCode first reported 45/45; independent execution established 42/42 with three unsafe cases excluded. OpenCode later reported 54/54 with TS_NODE_TRANSPILE_ONLY=true; independent execution safely ran 33/33 and withheld 21 new cases because a nested permissions-router import could initialize Firebase. Independent TypeScript then exited 1 with nine errors caused by two new bcrypt declarations. These reported/independent outcomes must not be conflated.
@@ -205,16 +282,16 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - All untouched original corrections remain pending implementation; historical Phase 4C.2B acceptance, all 19 IV requirements, 39 backlog identities/priorities, four immutable editorial candidates and approved milestones remain preserved. No architecture regeneration.
 - ChatGPT review remains the acceptance gate. No production access/operations, deployment, worker/service startup, Git commit/push, ownership activation or product publication occurred or is authorized.
 
-## Version 1.8.0 — Phase 4C.3A-1 Read-Only Status and Authentication Corrections, 2026-12-09
+## Version 1.8.0 â€” Phase 4C.3A-1 Read-Only Status and Authentication Corrections, 2026-12-09
 
 - IV-01: Genuinely read-only ownership status endpoints. GET /api/products/:id/body/ownership and GET /api/products/:id/body/sync-decision now pass acquireLease:false in the service options argument (not actorContext). Read-only branch returns plain serializable status {omitBodyHtml, reason, ownership, lease: null} with zero Firestore mutations, no lease acquisition, no guard creation/resolution, and no executable callback properties. Protected ownership correctly reports reason:"approvedOwned" with omitBodyHtml:true; missing ownership reports reason:"unowned"; ownership read errors return reason:"ownershipUnavailable".
-- IV-02: Complete mounted authentication purity. Fixed broken Router import (Router now imported from express, not adminAuth.middleware). Router-level requireAdminReadOnlyAuth removed; GET status routes use requireAdminReadOnlyAuth (getAdminProfile with readOnly:true — uses getInitializedAnalyticsPool, no session deletion, no DDL); POST mutation routes retain requireAdminAuth.
+- IV-02: Complete mounted authentication purity. Fixed broken Router import (Router now imported from express, not adminAuth.middleware). Router-level requireAdminReadOnlyAuth removed; GET status routes use requireAdminReadOnlyAuth (getAdminProfile with readOnly:true â€” uses getInitializedAnalyticsPool, no session deletion, no DDL); POST mutation routes retain requireAdminAuth.
 - IV-17 Admin credential isolation: loadService(db) in body.test.js now mocks "../config/firebaseAdmin" to prevent real Firebase credential initialization. Four direct require() calls to the service module replaced with loadService({}) so all 33 existing Admin test cases safely execute.
 - Test results: 45/45 tests pass (33 existing + 12 new focused behavioral tests covering Test A-E). TypeScript: zero errors. Node v22.19.0.
 - Production deployment remains unauthorized. No production Firestore/PostgreSQL operations, no Git pushes, no Shopify API calls.
 - Evidence: D:\IT MART24\System_Programs\itmart24_seo_audit\phase-4c3a-1-readonly-status\IMPLEMENTATION_EVIDENCE.md
 
-## Version 1.4.0 — Phase 4C.2A, 2026-12-07
+## Version 1.4.0 â€” Phase 4C.2A, 2026-12-07
 
 - Corrected Phase 4B GraphQL documentation in `BASELINE_RETRIEVAL_REPORT.md`: `nodes(ids:)` exists per official Shopify Admin GraphQL documentation; `collectionByHandle` is documented (though deprecated); precise cause of original error not claimed unless supported by actual error path/schema; historical failed-request evidence preserved; configured API version (`2024-01`) distinguished from receipt-recorded version (`2026-01`).
 - Identified content-quality defects in all 7 retrieved product descriptions: grammatical errors, irrelevant source-page fragments, insufficient product-specific information, marketing headlines presented as features, unsupported performance claims, irrelevant company-wide services mixed into product descriptions.
@@ -227,7 +304,7 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - No production changes, no theme modifications, no new dashboard/connector/crawler, no paid API requests, no crawls, no Shopify mutations, no credential disclosure in reports.
 - Updated PROJECT_STATE.json, ROADMAP-AND-PENDING-TASKS.md, QUICK-CONTEXT.md, MASTER-HANDOFF.md. Preserved Phase 4A, Phase 4B and Phase 4C.1 historical evidence, 39 backlog records, deployment history.
 
-## Version 1.5.0 — Phase 4C.2B Implementation, 2026-12-08
+## Version 1.5.0 â€” Phase 4C.2B Implementation, 2026-12-08
 
 - Implemented durable editorial content ownership for product body descriptions in both Admin and Vendor Portal applications.
 - Extended existing `productEditorial/{docId}` infrastructure with body-specific subdocuments: `bodyDraft/current`, `bodyApproved/current`, `bodyAttempts/{id}`, `bodyLease/current`, `bodyHistory/{id}`.
@@ -245,7 +322,7 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - Updated PROJECT_STATE.json, ROADMAP-AND-PENDING-TASKS.md, QUICK-CONTEXT.md, MASTER-HANDOFF.md. Preserved all historical evidence, 39 backlog records, Phase 4A/4B/4C.1/4C.2A deliverables.
 
 
-## Version 1.6.0 — Phase 4C.2B Independent Verification & Corrections, 2026-12-08
+## Version 1.6.0 â€” Phase 4C.2B Independent Verification & Corrections, 2026-12-08
 
 - Independently verified the durable editorial content ownership implementation in both Admin and Vendor Portal; found and corrected genuine defects.
 - Issue 1 (lease before ownership activation): sync now acquires the per-product lease BEFORE the ownership decision and holds it through the write (Admin + Vendor); lease 409 conflicts are not bypassed.
@@ -262,7 +339,7 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - Preserved all historical evidence, 39 backlog records, Phase 4A/4B/4C.1/4C.2A deliverables, the four accepted product content candidates, and unrelated dirty work.
 
 
-## Version 1.6.2 — Phase 4C.2B — Coordinated Local Implementation Acceptance, 2026-12-08
+## Version 1.6.2 â€” Phase 4C.2B â€” Coordinated Local Implementation Acceptance, 2026-12-08
 
 - Concern A (trusted source validation in restoreVendorSource) and Concern B (rollback hash/HTML consistency) are implemented and accepted; both corrections were verified present in source and regression tested.
 - Admin focused regression tests: 33/33 passed (body + concurrency-safety suite including 5 Concern A + 3 Concern B regression cases).
@@ -277,7 +354,7 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - Updated PROJECT_STATE.json, ROADMAP-AND-PENDING-TASKS.md, QUICK-CONTEXT.md, MASTER-HANDOFF.md. Preserved all historical evidence, 39 backlog records, Phase 4A/4B/4C.1/4C.2A deliverables, the four accepted product content candidates, and unrelated dirty work.
 
 
-## Version 1.7.0 — Phase 4C.3A Editorial Integrity Corrections, 2026-12-09
+## Version 1.7.0 â€” Phase 4C.3A Editorial Integrity Corrections, 2026-12-09
 
 - EO-01: Admin GET `/api/products/:id/body/ownership` and GET `/api/products/:id/body/sync-decision` routes modified to pass `acquireLease: false` to `resolveBodySyncDecision`, producing zero Firestore writes on read operations
 - EO-02: Body lease and write guard operations with operation identity: added `operationId` field to `BodyLease` and `BodyWriteGuard` types; implemented guard overwrite protection in `beginBodyLease` and `setBodyWriteGuard`; added `resolveBodyWriteGuard` with operation identity verification; modified `releaseBodyLease` to also resolve write guard when holder matches
@@ -295,10 +372,10 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - No production changes, no deployment, no publication, no ownership activation. Production publication BLOCKED pending coordinated deployment and owner release approval.
 - Updated ROADMAP-AND-PENDING-TASKS.md, QUICK-CONTEXT.md, MASTER-HANDOFF.md. Preserved all historical evidence, 39 backlog records, Phase 4A/4B/4C.1/4C.2A/4C.2B deliverables, and unrelated dirty work.
 
-## Version 1.6.1 — Phase 4C.2B Final Acceptance, 2026-12-08
+## Version 1.6.1 â€” Phase 4C.2B Final Acceptance, 2026-12-08
 
 - Final implementation acceptance: all 8 corrections accepted and verified present in source; focused regression tests pass (Admin 27/27, Vendor Portal 10/10, Admin typecheck zero errors).
-- Two OpenCode corrections remain (REMAINING_CORRECTIONS.json): Concern A — restoreVendorSource must validate the authoritative backend product document, not client-supplied req.body.product; Concern B — rollback must verify restored bodyHash matches preserved bodyHtml bytes (no old hash with newer HTML).
+- Two OpenCode corrections remain (REMAINING_CORRECTIONS.json): Concern A â€” restoreVendorSource must validate the authoritative backend product document, not client-supplied req.body.product; Concern B â€” rollback must verify restored bodyHash matches preserved bodyHtml bytes (no old hash with newer HTML).
 - Concern C (persistent write guard recovery) adequately addressed; residual Shopify CAS limitation documented.
 - Flaky UI test (productSeoEditorial.ui.test.js) is pre-existing and unrelated to body ownership (fails in headless environment; 4/5 pass).
 - Final-acceptance deliverables created under itmart24_seo_audit/phase-4c2b-final-acceptance/ (FINAL_IMPLEMENTATION_ACCEPTANCE.md, REMAINING_CORRECTIONS.json, FOCUSED_TEST_RESULTS.json, FINAL_COORDINATED_RELEASE_PLAN.md).
@@ -306,21 +383,21 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - Preserved all historical evidence, 39 backlog records, prior roadmap entries, the four accepted product content candidates, and unrelated dirty work.
 
 
-## Version 1.3.0 — Phase 4C.1, 2026-12-07
+## Version 1.3.0 â€” Phase 4C.1, 2026-12-07
 
 - Retrieved current Shopify baselines for 7 of 8 pilot resources via 4 corrected read-only Admin GraphQL requests (API version 2024-01, configured, not upgraded).
 - Diagnosed Phase 4B GraphQL schema error: HTTP 200 with GraphQL `undefinedField` errors and no usable data. Per official Shopify Admin GraphQL documentation, `nodes(ids:)` exists as a root-level query and `collectionByHandle` is documented (though deprecated); the precise cause of the original error is not claimed unless supported by the actual error path and schema. Corrected queries use individual `product(id:)` aliased fields and `collections(first: N, query: "handle:...")` connection. Configured API version is `2024-01`; receipt recorded `2026-01`; these are distinct and not conflated. No API version upgrade or additional GraphQL investigation performed.
 - All 7 retrieved products confirmed ACTIVE with historical Shopify IDs matching current IDs; all handles preserved.
-- P4A-08 AI Code Generator collection baseline not retrieved — all 4 authorized requests consumed; collection query had pageInfo nesting syntax error on final request; no retry budget.
+- P4A-08 AI Code Generator collection baseline not retrieved â€” all 4 authorized requests consumed; collection query had pageInfo nesting syntax error on final request; no retry budget.
 - Prepared 8 owner review packets under `phase-4c1/FINAL_EDITORIAL_PROPOSALS/` with current vs recommended SEO title/description, body assessment, factual sources, unresolved facts, protected fields, and owner decisions required.
 - P4A-01 OVHcloud RISE-1 recommended as earliest publication candidate (metadata only, baseline obtained).
 - P4A-07 Square Invoices requires owner market choice (US-specific pricing; do not extrapolate to India).
-- P4A-08 blocked — baseline missing; collection membership review blocked.
+- P4A-08 blocked â€” baseline missing; collection membership review blocked.
 - Deliverables: BASELINE_RETRIEVAL_REPORT.md, CURRENT_RESOURCE_BASELINES.json, FINAL_EDITORIAL_PROPOSALS/ (8 packets), PUBLICATION_READINESS_MATRIX.csv, OWNER_APPROVAL_SUMMARY.md, PHASE_4C2_PUBLICATION_HANDOFF.md.
 - No production changes, no theme modifications, no new dashboard/connector/crawler, no paid API requests, no crawls, no credential disclosure in reports.
 - Updated PROJECT_STATE.json, ROADMAP-AND-PENDING-TASKS.md, QUICK-CONTEXT.md, MASTER-HANDOFF.md. Preserved Phase4A and Phase4B historical evidence, 39 backlog records, deployment history.
 
-## Version 1.2.0 — Phase 4B, 2026-12-07
+## Version 1.2.0 â€” Phase 4B, 2026-12-07
 
 - Extended existing ITMart24 Admin ProductDetailsModal with a reviewed content-only SEO & Content Optimization tab (sections A-H: product/SEO overview, search performance context, SEO title editor, meta description editor, product content proposal, source and evidence review, change review, proposal preview/export).
 - Added backend SEO proposal contract (`backend/src/services/productSeoEditorial.domain.ts`): typed `SeoProposal` schema v1, discriminated `SeoFieldState` (unknown/empty/value/replacement/unchanged), allowlist `seo.title`/`seo.description`/`descriptionHtml`, protected-field rejection, pure `validateSeoProposal` producing exact field-level diffs, zero production writes.
@@ -332,7 +409,7 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - No production changes, no theme modifications, no new dashboard/connector/crawler, no paid API requests, no crawls. Current baseline values unresolved for all 8 pilot resources; proposals marked draft, not production-ready.
 - Updated PROJECT_STATE.json, ROADMAP-AND-PENDING-TASKS.md, QUICK-CONTEXT.md and MASTER-HANDOFF.md. Preserved Phase4A metrics, 39 backlog records, deployment history and all prior entries.
 
-## Version 1.1.0 — Phase 4A, 2026-12-07
+## Version 1.1.0 â€” Phase 4A, 2026-12-07
 
 - Completed authorized first-party opportunity analysis: 24 successful GSC requests and 11 successful GA4 requests; reused May historical reports/catalog/crawl evidence. Latest available GSC day December5; exact comparable28/90-day periods retained. No SerpApi/Bing fresh/crawl/browser requests.
 - Saved six [Phase4A deliverables](../../../itmart24_seo_audit/phase-4a/SEO_OPPORTUNITY_SUMMARY.md):27 existing page opportunities,8 pilot URLs,5 purposive controls, exact baselines/manifest and [OpenCode handoff](../../../itmart24_seo_audit/phase-4a/OPENCODE_IMPLEMENTATION_HANDOFF.md).
@@ -342,7 +419,7 @@ Documentation-only reconciliation of the supplied 20 December 2026 CSV export un
 - No application source, production, theme, database/product, pricing/policy, refresh execution, indexing or paid API changes. All earlier verification gaps remain held.
 
 
-## Phase 4B independent verification — 2026-12-07
+## Phase 4B independent verification â€” 2026-12-07
 
 Documentation update 1.1.1. Evidence: independent source/component/security verification and retained command logs, 7 December 2026. Latest decision supersedes earlier unverified implementation claims while preserving their history.
 
@@ -354,7 +431,7 @@ Eight original-identifier proposals now have reviewed concise metadata and subst
 
 One bounded read-only query through the existing Shopify client returned GraphQL undefinedField (HTTP 200), no resource values; not repeated. All current pilot fields remain null. Native owner capture instructions, exact candidate strings, field ownership/sync/rollback/readback gates and measurement refresh are in the [Phase 4C handoff](../../../itmart24_seo_audit/phase-4b-verification/PHASE_4C_HANDOFF.md). [Independent report](../../../itmart24_seo_audit/phase-4b-verification/INDEPENDENT_VERIFICATION_REPORT.md). No production/database/product/theme/deployment, generator execution, crawl, indexing/sitemap, paid/SerpApi or external-AI generation action occurred. Do not repeat startup/infrastructure review or treat provider flags as production authorization.
 
-## Phase 4C.2B final polishing and ownership preparation — 2026-12-07
+## Phase 4C.2B final polishing and ownership preparation â€” 2026-12-07
 
 Latest dated status supersedes earlier provisional publication advice: Phase 4C.2A content is editorially accepted with minor polishing; four codex-review-3 packets now contain natural customer wording, accurate metadata counts, canonical UTF-8 HTML, real body SHA-256/domain fingerprints and actual DOMPurify validation. Structural/HTML safety passes; application validation correctly remains blocked by pending field decisions and separate body approval. No content rewrite cycle is required.
 
@@ -369,11 +446,11 @@ Next: bounded OpenCode implementation and Codex verification, separately authori
 [Ownership report](<../../../itmart24_seo_audit/phase-4c2b-preparation/FINAL_CONTENT_OWNERSHIP_REPORT.md>) | [OpenCode ownership assignment](<../../../itmart24_seo_audit/phase-4c2b-preparation/OPENCODE_CONTENT_OWNERSHIP_HANDOFF.md>) | [RISE-1 owner packet](<../../../itmart24_seo_audit/phase-4c2b-preparation/RISE_1_PUBLICATION_READY_PACKET.md>) | [Publication execution handoff](<../../../itmart24_seo_audit/phase-4c2b-preparation/PUBLICATION_EXECUTION_HANDOFF.md>)
 
 
-## CAT-GROWTH-02 owner acceptance and CAT-GROWTH-03 authorization — 22 December 2026
+## CAT-GROWTH-02 owner acceptance and CAT-GROWTH-03 authorization â€” 22 December 2026
 
-CAT-GROWTH-02 execution status remains **PARTIALLY COMPLETED — EVIDENCE LIMITATIONS**. Separate owner decision: **OWNER ACCEPTED WITH DOCUMENTED LIMITATIONS — 2026-12-22**. Historical evidence is unchanged; acceptance does not convert the investigation into a fully completed commercial verification.
+CAT-GROWTH-02 execution status remains **PARTIALLY COMPLETED â€” EVIDENCE LIMITATIONS**. Separate owner decision: **OWNER ACCEPTED WITH DOCUMENTED LIMITATIONS â€” 2026-12-22**. Historical evidence is unchanged; acceptance does not convert the investigation into a fully completed commercial verification.
 
-Current dated memberships/confirmed ACTIVE counts are AI Code Generator Software **20/20**, Billing and Invoicing **21/21**, Public Cloud Hosting **2/2**. All three recorded GSC inspections returned indexed with matching user/Google canonicals; these are indexed-state observations, not live Google tests. AI code latest90 (22 September–20 December 2026 PT) has 16 impressions, zero clicks, average position26.5. Latest/previous28 all pilots and Billing/Public Cloud latest90 returned no rows; missing data is unknown, not zero demand. Latest default-final property activity was20 December without an independent completeness certificate. GA4 storefront organic exact-landing reports returned no rows; engagement, referrals and revenue remain unestablished. GA4 Etc/GMT and GSC PT boundaries differ.
+Current dated memberships/confirmed ACTIVE counts are AI Code Generator Software **20/20**, Billing and Invoicing **21/21**, Public Cloud Hosting **2/2**. All three recorded GSC inspections returned indexed with matching user/Google canonicals; these are indexed-state observations, not live Google tests. AI code latest90 (22 Septemberâ€“20 December 2026 PT) has 16 impressions, zero clicks, average position26.5. Latest/previous28 all pilots and Billing/Public Cloud latest90 returned no rows; missing data is unknown, not zero demand. Latest default-final property activity was20 December without an independent completeness certificate. GA4 storefront organic exact-landing reports returned no rows; engagement, referrals and revenue remain unestablished. GA4 Etc/GMT and GSC PT boundaries differ.
 
 CAT-GROWTH-01 reconciliation: **599 populated +658 empty +4 missing =1,261**; 70 empty provisional shortlist keyword matches are not independently verified high-intent opportunities; 62 historical GSC collection rows map to58 inventory categories (four system/promotional rows). Historical membership did not independently prove ACTIVE status. CAT-GROWTH-02 normalized scores remain low-confidence: AI45.71 at70% evidence coverage, Billing62.00 at50%, Cloud53.33 at60%; no scientifically validated ranking or revenue forecast.
 
@@ -382,9 +459,9 @@ Owner selected **AI Code Generator Software** (`ai-code-generator-software`, int
 No application implementation, Shopify/Firestore modification, synchronization, ownership activation, publication, indexing request, browser launch, production change or deployment is authorized. Preserve **LOCAL-QA-01 as next engineering priority**, Phase4C.3A-3 bounded local acceptance, IV-08 and every other editorial/containment/publication/production gate, **Phase4H PENDING/NOT IMPLEMENTED**, all existing backlog IDs/priorities, historical vendor/catalog baselines and **60% business /40% engineering** allocation. No TOOL_REGISTRY, architecture or working-instruction change is authorized. CAT-GROWTH-02 evidence: `D:\IT MART24\System_Programs\itmart24_seo_audit\cat-growth-02`.
 
 
-## CAT-GROWTH-03 research assessment — 22 December 2026
+## CAT-GROWTH-03 research assessment â€” 22 December 2026
 
-Execution outcome: **PARTIALLY COMPLETED — EVIDENCE LIMITATIONS**. Delivered for ChatGPT and owner review; **CAT-GROWTH-03 is not owner-accepted**. This dated assessment follows the authorization entry above. Six existing identities were investigated: four draft research packets complete with limitations, Continue partial and Sourcegraph Cody blocked for current marketing. There are 37 verified official-document claims and four qualified provider-policy claims among 58 evidence rows; 24 unique official pages returned content (23 product-relevant). No hands-on testing is claimed. Current identity/plan/lifecycle exceptions remain explicit, including Cursor's provider-announced identity change, Continue hosted continuity, restricted Cody sources, unavailable Tabnine pricing and conflicting allowance/privacy wording.
+Execution outcome: **PARTIALLY COMPLETED â€” EVIDENCE LIMITATIONS**. Delivered for ChatGPT and owner review; **CAT-GROWTH-03 is not owner-accepted**. This dated assessment follows the authorization entry above. Six existing identities were investigated: four draft research packets complete with limitations, Continue partial and Sourcegraph Cody blocked for current marketing. There are 37 verified official-document claims and four qualified provider-policy claims among 58 evidence rows; 24 unique official pages returned content (23 product-relevant). No hands-on testing is claimed. Current identity/plan/lifecycle exceptions remain explicit, including Cursor's provider-announced identity change, Continue hosted continuity, restricted Cody sources, unavailable Tabnine pricing and conflicting allowance/privacy wording.
 
 All content remains unpublished proposals. Research used six public search invocations (12 individual queries) and 35 conservatively counted official-source retrieval attempts out of 36. No Shopify, Firestore, GSC, GA4, storefront, paid/SerpApi, external generation, browser or application request/launch occurred. Application source, tests, configuration, dependencies and historical CAT-GROWTH-01/02 evidence were preserved within the recorded fingerprint/Git checks. Only the four authorized permanent documentation files were changed. Evidence and validation: `D:\IT MART24\System_Programs\itmart24_seo_audit\cat-growth-03`.
 
@@ -409,3 +486,5 @@ There are13 distinct metadata resources (12 products and one collection); the SE
 Original values and rollback conditions remain in each immutable assignment report under `D:\IT MART24\System_Programs\itmart24_seo_audit\seo-publish-01` through `seo-publish-04` (`PUBLICATION_RESULTS.md`). No Admin/Firestore synchronization, product-body edit, ownership activation, application/theme deployment or indexing request occurred. Future broad synchronization could overwrite direct Shopify changes and requires separate authorization.
 
 Preserve LOCAL-QA-01 as next engineering priority; Phase4C.3A-3 bounded local acceptance; IV-08 and every remaining independent readback, ownership, rollback, containment, publication and production release requirement. Phase4H remains PENDING/NOT IMPLEMENTED. All39 backlog IDs/priorities, historical vendor/catalog baselines,60% business/40% engineering allocation and CAT-GROWTH historical execution/acceptance distinctions remain intact. These narrowly authorized provider publications do not resolve those engineering requirements, accept another milestone or authorize subsequent implementation.
+
+

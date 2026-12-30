@@ -1,4 +1,4 @@
-import express from "express";
+﻿import express from "express";
 import cors from "cors";
 import productsRoutes from "./routes/products.routes";
 import productActivityRoutes from "./routes/productActivity.routes";
@@ -6,6 +6,7 @@ import productListExportRoutes from "./routes/productListExport.routes";
 import productProsConsRoutes from "./routes/productProsCons.routes";
 import productSeoEditorialRoutes from "./routes/productSeoEditorial.routes";
 import productEditorialBodyRoutes from "./routes/productEditorial.body.routes";
+import productRecoveryRoutes from "./routes/productRecovery.routes";
 import subscriptionPlansRoutes from "./routes/subscriptionPlans.routes";
 import productCategoriesRoutes from "./routes/productCategories.routes";
 import vendorsRoutes from "./routes/vendors.routes";
@@ -28,6 +29,7 @@ import userPortalPlansRoutes from "./routes/userPortalPlans.routes";
 import userOneTimeReportPlansRoutes from "./routes/userOneTimeReportPlans.routes";
 import visitorAnalyticsRoutes from "./routes/visitorAnalytics.routes";
 import adminSupportRoutes from "./routes/adminSupport.routes";
+import aiGrowthEngineRoutes from "./routes/aiGrowthEngine.routes";
 
 
 
@@ -42,6 +44,7 @@ app.use("/api/products", productActivityRoutes);
 app.use("/api/products", productProsConsRoutes);
 app.use("/api/products", productSeoEditorialRoutes);
 app.use("/api/products", productEditorialBodyRoutes);
+app.use("/api/products", productRecoveryRoutes);
 app.use("/api/shopify", shopifyRoutes);
 app.use("/api/vendors", vendorsRoutes);
 app.use("/api/notifications", notificationsRoutes);
@@ -66,6 +69,7 @@ app.use("/api/user-plans", userPortalPlansRoutes);
 app.use("/api/user-one-time-report-plans", userOneTimeReportPlansRoutes);
 app.use("/api/admin/visitors", visitorAnalyticsRoutes);
 app.use("/api/admin/support", adminSupportRoutes);
+app.use("/api/ai-growth-engine", aiGrowthEngineRoutes);
 
 
 
@@ -94,3 +98,5 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
 });
 
 export default app;
+
+
