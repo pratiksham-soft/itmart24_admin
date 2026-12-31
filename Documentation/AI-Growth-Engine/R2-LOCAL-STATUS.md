@@ -1,6 +1,16 @@
 # AI Growth Engine R2 local status
 
-## PRODUCTION-01 current checkpoint
+## PRODUCTION-01 active monitoring — 2026-12-31
+
+Documentation version: 2.11.0 | Updated/verified: 2026-12-31 Asia/Kolkata; provider receipt timestamps retain UTC.
+
+Current Growth Engine status — 2026-12-31 (PRODUCTION-01): owner-pushed dc98d16e755a5275c081c6381aa69dfb02bec17b deployed through the existing authorized VPS script after one GitHub rerun remained unallocated and was cancelled. All 63 source fingerprints and backend/frontend deployment checks passed. PostgreSQL additive schema/readback complete; 33/33 cohort identities reconciled. One genuine deployed monitoring run succeeded: GSC 3, GA4 2 successful tool attempts; 2 evidence records, 33 measurement gaps, no proposals. Daily 09:00 Asia/Kolkata/28-day monitoring enabled, maxAttempts=1, limits GSC13/13 and GA4 6/6; supervised worker online/boot-saved. Next due 2026-12-31 09:00 IST; first natural run unobserved. Paid AI/generation/scheduled generation disabled; requests/USD allowances zero; exact profile expiry 2027-01-06 00:00 UTC unchanged. No publication/indexing/product mutations. Owner final production acceptance not claimed.
+
+Evidence: [production activation report](../../../itmart24_seo_audit/ai-growth-engine-production-01/PRODUCTION_ACTIVATION_REPORT.md), [current checkpoint](../../../itmart24_seo_audit/ai-growth-engine-production-01/RESUME_CHECKPOINT.json), [02D independent PASS](../../../itmart24_seo_audit/ai-growth-engine-02d-iv-01/INDEPENDENT_VERIFICATION_REPORT.md).
+
+Earlier status entries below are preserved historical checkpoints; use the current activation report for deployed state.
+
+## PRODUCTION-01 historical predeployment checkpoint — 2026-12-30
 
 Current Growth Engine status — 2026-12-30 (PRODUCTION-01): 02D-IV-01 independently PASS (107/107, zero skips; 34/34 source and all preservation checks), owner accepts bounded 01–02D technical milestones. Production preflight/backup and disabled startup guards completed; 63-file release reconciled (57 Growth Engine + six existing production preservation files), focused recovery 67/67 and final backend/frontend type checks/builds 4/4 PASS. Owner will manually commit/push main. Growth Engine NOT deployed; schema/import/live monitoring/worker/schedule NOT activated; first-run GSC/GA4/AI attempts zero. Await owner SHA + successful GitHub Actions result, then resume actual deployment verification and bounded activation. AI/paid generation stays disabled; exact expiry 2027-01-06 00:00 UTC. Policy v2.5.0, unrelated work and historical backlog remain unchanged.
 

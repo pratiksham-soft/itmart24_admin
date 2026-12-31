@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import {
   AlertHexaIcon,
@@ -201,7 +201,33 @@ const navItems: NavItem[] = [
   {
     icon: <PlugInIcon />,
     name: "AI Growth Engine",
-    path: "/ai-growth-engine",
+    subItems: [
+      { name: "Overview", path: "/ai-growth-engine/overview" },
+      {
+        name: "SEO Intelligence Agent",
+        subItems: [
+          { name: "SEO Dashboard", path: "/ai-growth-engine/seo/dashboard" },
+          { name: "Monitoring & Analytics", path: "/ai-growth-engine/seo/monitoring" },
+          { name: "SEO Opportunities", path: "/ai-growth-engine/seo/opportunities" },
+          { name: "Assignments & Jobs", path: "/ai-growth-engine/seo/assignments-jobs" },
+          { name: "Proposals & Review", path: "/ai-growth-engine/seo/proposals" },
+          { name: "Activity Logs", path: "/ai-growth-engine/seo/activity-logs" },
+        ],
+      },
+      { name: "Product Intelligence Agent", path: "/ai-growth-engine/agents/product-intelligence" },
+      { name: "Content Intelligence Agent", path: "/ai-growth-engine/agents/content-intelligence" },
+      { name: "Vendor Growth & Revenue Agent", path: "/ai-growth-engine/agents/vendor-growth-revenue" },
+      { name: "Social Marketing Agent", path: "/ai-growth-engine/agents/social-marketing" },
+      {
+        name: "Settings",
+        subItems: [
+          { name: "Agent Configuration", path: "/ai-growth-engine/settings/agent-configuration" },
+          { name: "Provider & Model Settings", path: "/ai-growth-engine/settings/provider-model" },
+          { name: "Usage & Budget", path: "/ai-growth-engine/settings/usage-budget" },
+          { name: "Integrations", path: "/ai-growth-engine/settings/integrations" },
+        ],
+      },
+    ],
   },
   {
     icon: <PlugInIcon />,
@@ -355,6 +381,7 @@ const AppSidebar: React.FC = () => {
           }
         : null;
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
+  const lastAutoExpandedPathRef = useRef<string>("");
   const [healthByService, setHealthByService] = useState<
     Record<HealthService, HealthResponse | null>
   >({
@@ -390,9 +417,7 @@ const AppSidebar: React.FC = () => {
         const isCurrentActive = item.path ? isActive(item.path) : false;
 
         if (descendantKeys.length > 0 || isCurrentActive) {
-          if (item.subItems?.length) {
-            matchedKeys.push(itemKey);
-          }
+          matchedKeys.push(itemKey);
           matchedKeys.push(...descendantKeys);
         }
       });
@@ -401,16 +426,23 @@ const AppSidebar: React.FC = () => {
     },
     [isActive]
   );
-
   useEffect(() => {
-    const nextOpenMenus: Record<string, boolean> = {};
-    [
+    if (lastAutoExpandedPathRef.current === location.pathname) return;
+    const keys = [
       ...findActiveAncestorKeys(navItems, "main"),
       ...findActiveAncestorKeys(othersItems, "others"),
-    ].forEach((key) => {
-      nextOpenMenus[key] = true;
+    ];
+    if (!keys.length) {
+      lastAutoExpandedPathRef.current = location.pathname;
+      return;
+    }
+    lastAutoExpandedPathRef.current = location.pathname;
+    setOpenMenus((previous) => {
+      if (!keys.some((key) => !previous[key])) return previous;
+      const next = { ...previous };
+      keys.forEach((key) => { next[key] = true; });
+      return next;
     });
-    setOpenMenus((previous) => ({ ...previous, ...nextOpenMenus }));
   }, [findActiveAncestorKeys, location.pathname]);
 
   const handleSubmenuToggle = (key: string) => {
@@ -801,3 +833,14 @@ const AppSidebar: React.FC = () => {
 };
 
 export default AppSidebar;
+
+
+
+
+
+
+
+
+
+
+

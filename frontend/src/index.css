@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap")
+﻿@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap")
 layer(base);
 
 @import "tailwindcss";
@@ -790,3 +790,70 @@ span.flatpickr-weekday,
 .simplebar-scrollbar.simplebar-visible:before {
   @apply opacity-100;
 }
+
+/* AI Growth Engine scoped theme readability fixes (scoped, not global) */
+.age-scope {
+  color-scheme: light;
+}
+.dark .age-scope {
+  color-scheme: dark;
+}
+.age-scope :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"])),
+.age-scope :where(select),
+.age-scope :where(textarea) {
+  @apply bg-white text-gray-800 dark:bg-gray-900 dark:text-gray-100;
+}
+.age-scope :where(input)::placeholder,
+.age-scope :where(textarea)::placeholder {
+  color: var(--color-gray-500);
+}
+.dark .age-scope :where(input)::placeholder,
+.dark .age-scope :where(textarea)::placeholder {
+  color: var(--color-gray-400);
+}
+.age-scope :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"])):disabled,
+.age-scope :where(select):disabled,
+.age-scope :where(textarea):disabled {
+  @apply cursor-not-allowed bg-gray-100 text-gray-500 opacity-100 dark:bg-gray-800 dark:text-gray-400;
+}
+.age-scope :where(select option) {
+  @apply bg-white text-gray-800 dark:bg-gray-900 dark:text-gray-100;
+}
+.age-scope :where(input[type="file"]) {
+  @apply text-gray-700 dark:text-gray-200;
+}
+.age-scope input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  border-radius: 0.375rem;
+  border-width: 0;
+  background-color: var(--color-gray-100);
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--color-gray-700);
+}
+.dark .age-scope input[type="file"]::file-selector-button {
+  background-color: var(--color-gray-800);
+  color: var(--color-gray-200);
+}
+.age-scope :where(table th) {
+  @apply text-gray-500 dark:text-gray-400;
+}
+.age-scope :where(table td) {
+  @apply text-gray-700 dark:text-gray-200;
+}
+.age-scope :where(label) {
+  @apply text-gray-700 dark:text-gray-200;
+}
+.age-scope :where(details summary) {
+  @apply cursor-pointer text-gray-700 dark:text-gray-200;
+}
+.age-scope :where(pre) {
+  @apply text-gray-800 dark:text-gray-100;
+}
+.age-scope :where(hr) {
+  @apply border-gray-200 dark:border-gray-800;
+}
+
+

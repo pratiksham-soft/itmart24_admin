@@ -57,12 +57,19 @@ import GuestUsers from "./pages/Users/GuestUsers";
 import UserSettings from "./pages/Users/UserSettings";
 import AIGrowthEngineLayout from "./pages/AIGrowthEngine/AIGrowthEngineLayout";
 import AIGrowthOverview from "./pages/AIGrowthEngine/AIGrowthOverview";
-import AIGrowthSeoIntelligence from "./pages/AIGrowthEngine/AIGrowthSeoIntelligence";
-import AIAssignmentsJobs from "./pages/AIGrowthEngine/AIAssignmentsJobs";
-import AIProposalsReview from "./pages/AIGrowthEngine/AIProposalsReview";
-import AIActivityLogs from "./pages/AIGrowthEngine/AIActivityLogs";
-import AIUsageBudget from "./pages/AIGrowthEngine/AIUsageBudget";
-import AIAgentConfiguration from "./pages/AIGrowthEngine/AIAgentConfiguration";
+import SeoAgentWorkspaceLayout from "./pages/AIGrowthEngine/SeoAgentWorkspaceLayout";
+import SettingsWorkspaceLayout from "./pages/AIGrowthEngine/SettingsWorkspaceLayout";
+import SeoDashboardPage from "./pages/AIGrowthEngine/pages/SeoDashboardPage";
+import SeoMonitoringPage from "./pages/AIGrowthEngine/pages/SeoMonitoringPage";
+import SeoOpportunitiesPage from "./pages/AIGrowthEngine/pages/SeoOpportunitiesPage";
+import SeoAssignmentsJobsPage from "./pages/AIGrowthEngine/pages/SeoAssignmentsJobsPage";
+import SeoProposalsReviewPage from "./pages/AIGrowthEngine/pages/SeoProposalsReviewPage";
+import SeoActivityLogsPage from "./pages/AIGrowthEngine/pages/SeoActivityLogsPage";
+import AgentConfigurationPage from "./pages/AIGrowthEngine/pages/AgentConfigurationPage";
+import ProviderModelSettingsPage from "./pages/AIGrowthEngine/pages/ProviderModelSettingsPage";
+import UsageBudgetPage from "./pages/AIGrowthEngine/pages/UsageBudgetPage";
+import IntegrationsPage from "./pages/AIGrowthEngine/pages/IntegrationsPage";
+import PlaceholderAgentPage from "./pages/AIGrowthEngine/pages/PlaceholderAgentPage";
 import { Navigate } from "react-router";
 
 
@@ -126,12 +133,37 @@ export default function App() {
             <Route path="/ai-growth-engine" element={<AIGrowthEngineLayout />}>
               <Route index element={<Navigate to="/ai-growth-engine/overview" replace />} />
               <Route path="overview" element={<AIGrowthOverview />} />
-              <Route path="seo-intelligence" element={<AIGrowthSeoIntelligence />} />
-              <Route path="assignments-jobs" element={<AIAssignmentsJobs />} />
-              <Route path="proposals" element={<AIProposalsReview />} />
-              <Route path="activity-logs" element={<AIActivityLogs />} />
-              <Route path="usage-budget" element={<AIUsageBudget />} />
-              <Route path="configuration" element={<AIAgentConfiguration />} />
+
+              <Route path="seo" element={<SeoAgentWorkspaceLayout />}>
+                <Route index element={<Navigate to="/ai-growth-engine/seo/dashboard" replace />} />
+                <Route path="dashboard" element={<SeoDashboardPage />} />
+                <Route path="monitoring" element={<SeoMonitoringPage />} />
+                <Route path="opportunities" element={<SeoOpportunitiesPage />} />
+                <Route path="assignments-jobs" element={<SeoAssignmentsJobsPage />} />
+                <Route path="proposals" element={<SeoProposalsReviewPage />} />
+                <Route path="activity-logs" element={<SeoActivityLogsPage />} />
+              </Route>
+
+              <Route path="settings" element={<SettingsWorkspaceLayout />}>
+                <Route index element={<Navigate to="/ai-growth-engine/settings/agent-configuration" replace />} />
+                <Route path="agent-configuration" element={<AgentConfigurationPage />} />
+                <Route path="provider-model" element={<ProviderModelSettingsPage />} />
+                <Route path="usage-budget" element={<UsageBudgetPage />} />
+                <Route path="integrations" element={<IntegrationsPage />} />
+              </Route>
+
+              <Route path="agents/product-intelligence" element={<PlaceholderAgentPage agentKey="product-intelligence" />} />
+              <Route path="agents/content-intelligence" element={<PlaceholderAgentPage agentKey="content-intelligence" />} />
+              <Route path="agents/vendor-growth-revenue" element={<PlaceholderAgentPage agentKey="vendor-growth-revenue" />} />
+              <Route path="agents/social-marketing" element={<PlaceholderAgentPage agentKey="social-marketing" />} />
+
+              {/* Backward-compatible routes */}
+              <Route path="seo-intelligence" element={<Navigate to="/ai-growth-engine/seo/dashboard" replace />} />
+              <Route path="assignments-jobs" element={<Navigate to="/ai-growth-engine/seo/assignments-jobs" replace />} />
+              <Route path="proposals" element={<Navigate to="/ai-growth-engine/seo/proposals" replace />} />
+              <Route path="activity-logs" element={<Navigate to="/ai-growth-engine/seo/activity-logs" replace />} />
+              <Route path="usage-budget" element={<Navigate to="/ai-growth-engine/settings/usage-budget" replace />} />
+              <Route path="configuration" element={<Navigate to="/ai-growth-engine/settings/agent-configuration" replace />} />
             </Route>
             <Route path="/users" element={<Users />} />
             <Route path="/users/guest-users" element={<GuestUsers />} />

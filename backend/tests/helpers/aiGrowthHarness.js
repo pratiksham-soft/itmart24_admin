@@ -1,4 +1,4 @@
-// Isolated actual-module loader: no app bootstrap, environment loading, network or live database.
+﻿// Isolated actual-module loader: no app bootstrap, environment loading, network or live database.
 const fs = require('node:fs');
 const path = require('node:path');
 const Module = require('node:module');
@@ -131,9 +131,11 @@ function loadFrontend(relative, mocks = {}) {
     if (['react', 'react/jsx-runtime'].includes(name)) return nativeRequire(name);
     if (name === './SeoMonitoringPanel') return loadFrontend('pages/AIGrowthEngine/SeoMonitoringPanel.tsx', mocks);
     if (['./AIProposalGeneration','./AIGenerationUsage'].includes(name)) return loadFrontend('pages/AIGrowthEngine/'+name.slice(2)+'.tsx',mocks);
+    if (name === './growthUi') return loadFrontend('pages/AIGrowthEngine/growthUi.ts', mocks);
     throw new Error('Unlisted frontend dependency: ' + name);
   };
   new Function('require', 'module', 'exports', out)(req, mod, mod.exports);
   return mod.exports;
 }
 module.exports = { createHarness, loadFrontend };
+
